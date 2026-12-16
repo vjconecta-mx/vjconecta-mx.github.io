@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>
+// ▼▼▼ PEGA AQUÍ ENTRE LAS COMILLAS EL LINK DE TU HOJA (el que termina en /exec) ▼▼▼
+const API = 'https://script.google.com/macros/s/AKfycbwp8xKYXdVRITMIrhGW-LKlS-r-BiwJNC_Vy4HhJR7lkGVAHrBAwY6zH7EtGTi9fsUMSA/exec';
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VJ Conecta · Comida a domicilio en Villa Juárez</title>
+<meta name="description" content="Escoge, arma tu pedido y le llega directo al WhatsApp del negocio. Comida a domicilio en Villa Juárez.">
+<meta name="theme-color" content="#d63a2f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="VJ Conecta">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="VJ Conecta · ¿Qué cenamos hoy?">
+<meta property="og:description" content="Comida a domicilio en Villa Juárez. Escoge, arma tu pedido y le llega directo al WhatsApp del negocio.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#d63a2f;--wa:#1f8f4e;--bg:light-dark(#fff,#17110f);--card:light-dark(#fff,#221a17);--soft:light-dark(#fbf1ed,#2a201c);--ink:light-dark(#1d1412,#f6efe9);--mute:light-dark(#6b5c57,#b9aaa3);--line:light-dark(#eadfdb,#3a2e2a);--ok:light-dark(#1f7a37,#62d17f);--yel:#ffc93c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--red);color:#fff;padding-top:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.top h1{font-size:clamp(32px,7vw,46px);line-height:1.05;margin:14px 0 6px;font-weight:800}
+.top p{margin:0 0 16px;max-width:52ch}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs span{flex:none;padding:10px 14px;border-radius:12px 12px 0 0;font-weight:500;font-size:15px;background:rgba(255,255,255,.16)}
+.tabs span.on{background:var(--bg);color:var(--ink)}
+.tabs small{font-size:12px;margin-left:5px;opacity:.85}
+</style>
+<header class="top"><div class="wrap">
+<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fff"/><circle cx="15" cy="17" r="9" fill="#d63a2f"/><path d="M15 5c-2.4 0-4.4 1.6-4.8 3.6 2-.5 3.7 0 4.8 1.3 1.1-1.3 2.8-1.8 4.8-1.3C19.4 6.6 17.4 5 15 5z" fill="#2f8f46"/><ellipse cx="12" cy="14.5" rx="2" ry="1.2" fill="#fff" opacity=".45"/></svg>VJ Conecta</div>
+<h1>¿Qué cenamos hoy?</h1>
+<p>Escoge, arma tu pedido y le llega directo al WhatsApp del negocio.</p>
+<nav class="tabs" aria-label="Secciones"><span class="on">Comida</span><span>Avisos<small>pronto</small></span><span>Empleos<small>pronto</small></span><span>Cuartos<small>pronto</small></span><span>Oficios<small>pronto</small></span></nav>
+</div></header>
+
+<style>
+main{padding:14px 0 120px}
+.note{font-size:13px;color:var(--mute);margin:0 0 12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
+.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.biz{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:left;padding:14px;margin:0 0 10px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.bn{display:block;font-size:18px;line-height:1.2;margin-bottom:2px}
+.hero h2{margin:0;line-height:1.2}
+.hero h2{font-size:26px}
+.meta{font-size:14px;color:var(--mute)}
+.st{font-weight:500}.st.open{color:var(--ok)}.st.closed{color:var(--red)}
+.ico{width:60px;height:60px;border-radius:16px;background:var(--soft);display:grid;place-items:center}
+.back{border:0;background:none;padding:0;min-height:44px;color:var(--mute)}
+.hero{display:flex;gap:14px;align-items:center;margin:0 0 14px}
+.closedmsg{background:var(--soft);padding:12px 14px;border-radius:14px;margin:0 0 6px;font-size:15px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item b{font-weight:500;display:block}
+.step{display:flex;align-items:center;gap:6px;flex:none}
+.step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1}
+.step .add{background:var(--red);color:#fff;border-color:var(--red)}
+.step button:disabled{opacity:.35;cursor:not-allowed}
+.step span{width:22px;text-align:center;font-weight:700}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%)}
+#bar button{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:688px;margin:0 auto;min-height:56px;padding:0 18px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700}
+#bar button em{font-style:normal;background:var(--yel);color:#1d1412;padding:4px 10px;border-radius:10px}
+</style>
+<main class="wrap" id="app" aria-live="polite"></main>
+<div id="bar" hidden></div>
+
+<style>
+.sum{background:var(--soft);border-radius:18px;padding:14px 16px;margin:0 0 6px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.tot{font-weight:800;font-size:20px;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+form label{display:block;font-weight:500;margin:14px 0 4px}
+form input,form select,form textarea{width:100%;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.pay{display:flex;gap:8px}.pay label{flex:1;margin:0;display:flex;gap:8px;align-items:center;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;font-weight:400}
+.pay input{width:auto}
+.big{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;min-height:56px;margin:18px 0 8px;border:0;border-radius:16px;background:var(--wa);color:#fff;font-weight:700;text-decoration:none}
+.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);margin-top:0}
+.err{color:var(--red);font-size:14px;min-height:20px;margin:6px 0 0}
+.code{font-size:clamp(36px,9vw,52px);font-weight:800;line-height:1.05;margin:6px 0 4px;color:var(--red)}
+.bubble{background:light-dark(#dcf8c6,#1f3b2a);color:var(--ink);border-radius:14px 14px 14px 4px;padding:12px 14px;white-space:pre-wrap;font-size:15px;margin:10px 0}
+h4{margin:22px 0 4px;font-size:16px}
+.scroll{overflow-x:auto}
+.sk{height:90px;background:var(--soft);border-color:transparent;animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:1}to{opacity:.45}}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}
+</style>
+
+<script>
+{
+let B=[];
+let WA_MARCA='';
+const COLS=['Tapacal','Las Cupias','José López Portillo','Primera Ampliación','Tierra y Libertad','Popular','Guadalupe','Manuel Gómez Morín','Víctor Godoy','José Vasconcelos','Margarita Maza de Juárez','Cañadas','Liberación','Del Valle','Otra colonia'];
+const cats=()=>['Todos',...new Set(B.map(b=>b.c))];
+const ICO={
+ Antojitos:'<rect x="10" y="16" width="36" height="22" rx="9" fill="#8fbf4a"/><path d="M14 27h28" stroke="#5e8f2a" stroke-width="2"/><rect x="16" y="20" width="24" height="14" rx="6" fill="#f2c14e"/>',
+ Mariscos:'<path d="M12 30c4-10 16-14 26-8-2 2-2 6 0 8-10 6-22 2-26 0z" fill="#ff8a5b"/><path d="M38 22l8-5v18l-8-5z" fill="#e2603a"/><circle cx="19" cy="27" r="2" fill="#1d1412"/>',
+ Pollo:'<circle cx="22" cy="24" r="12" fill="#c9762f"/><rect x="31" y="30" width="12" height="5" rx="2.5" transform="rotate(35 31 30)" fill="#f4e6d4"/><circle cx="44" cy="39" r="3.5" fill="#f4e6d4"/>',
+ Pizza:'<path d="M28 44L10 14c11-5 25-5 36 0z" fill="#f2c14e"/><path d="M10 14c11-5 25-5 36 0l-2 4c-10-4-22-4-32 0z" fill="#c9762f"/><circle cx="24" cy="22" r="3" fill="#d63a2f"/><circle cx="32" cy="27" r="3" fill="#d63a2f"/><circle cx="27" cy="34" r="2.6" fill="#d63a2f"/>',
+ Hamburguesas:'<path d="M12 24c0-8 32-8 32 0z" fill="#e0a04a"/><rect x="11" y="26" width="34" height="5" rx="2.5" fill="#6b3b22"/><rect x="12" y="31" width="32" height="3" fill="#8fbf4a"/><rect x="12" y="34" width="32" height="7" rx="3.5" fill="#e0a04a"/>',
+ Tacos:'<path d="M8 38c0-12 9-20 20-20s20 8 20 20z" fill="#f2c14e"/><path d="M13 36c1-8 7-13 15-13s14 5 15 13" fill="none" stroke="#8a4a24" stroke-width="5"/><path d="M15 31c3-1 5 1 8 0s5-2 8 0 6 1 9 0" fill="none" stroke="#5e9f3a" stroke-width="2.5"/>'
+};
+ICO.Comida='<ellipse cx="28" cy="34" rx="20" ry="8" fill="#eadfdb"/><ellipse cx="28" cy="31" rx="13" ry="5" fill="#d63a2f"/><path d="M20 28c2-6 14-6 16 0" fill="#f2c14e"/>';
+const ico=c=>'<svg width="44" height="44" viewBox="0 0 56 56" aria-hidden="true">'+(ICO[c]||ICO.Comida)+'</svg>';
+const app=document.getElementById('app'),bar=document.getElementById('bar');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+n.toLocaleString('es-MX');
+const mins=h=>{const p=h.split(':').map(Number);return p[0]*60+p[1]};
+const h12=h=>{const p=h.split(':').map(Number);const s=p[0]<12?'am':'pm';const a=p[0]%12||12;return a+(p[1]?':'+String(p[1]).padStart(2,'0'):'')+' '+s};
+const isOpen=b=>{const d=new Date(),n=d.getHours()*60+d.getMinutes(),o=mins(b.o),x=mins(b.x);return x>o?(n>=o&&n<x):(n>=o||n<x)};
+const biz=id=>B.find(b=>b.id===id);
+let S={v:'load',cat:'Todos',b:null,cart:{},f:{nom:'',col:'',dir:'',ref:'',pago:'Efectivo',nota:''},last:null};
+const lines=()=>{const b=biz(S.b);return b?b.m.map((m,i)=>({n:m[0],p:m[1],q:S.cart[i]||0})).filter(x=>x.q):[]};
+const sub=()=>lines().reduce((s,x)=>s+x.p*x.q,0);
+const count=()=>lines().reduce((s,x)=>s+x.q,0);
+
+function list(){
+ if(!cats().includes(S.cat))S.cat='Todos';
+ const shown=B.filter(b=>S.cat==='Todos'||b.c===S.cat).sort((a,b)=>isOpen(b)-isOpen(a));
+ if(!B.length)return '<p class="closedmsg" style="margin-top:8px">Muy pronto vas a ver aquí los negocios que entregan a domicilio en Villa Juárez.</p>'+foot();
+ return '<div class="chips" role="group" aria-label="Tipo de comida">'+cats().map(c=>'<button data-cat="'+esc(c)+'" aria-pressed="'+(S.cat===c)+'">'+esc(c)+'</button>').join('')+'</div>'+
+ shown.map(b=>{const op=isOpen(b);return '<button class="biz" data-biz="'+esc(b.id)+'"><span class="ico">'+ico(b.c)+'</span><span><strong class="bn">'+esc(b.n)+'</strong><span class="meta"><span class="st '+(op?'open':'closed')+'">'+(op?'Abierto':'Cerrado')+'</span> · '+h12(b.o)+' a '+h12(b.x)+'<br>Envío '+money(b.env)+' · unos '+b.t+' min</span></span></button>'}).join('')+foot();
+}
+function foot(){return WA_MARCA?'<p class="note" style="margin-top:18px">¿Tienes un negocio y quieres aparecer aquí? <a href="https://wa.me/'+WA_MARCA+'?text='+encodeURIComponent('Hola, tengo un negocio y quiero aparecer en VJ Conecta')+'">Escríbenos por WhatsApp</a>.</p>':''}
+function menu(){
+ const b=biz(S.b),op=isOpen(b);
+ return '<button class="back" data-go="list">← Todos los negocios</button><div class="hero"><span class="ico">'+ico(b.c)+'</span><div><h2>'+esc(b.n)+'</h2><div class="meta"><span class="st '+(op?'open':'closed')+'">'+(op?'Abierto':'Cerrado')+'</span> · '+h12(b.o)+' a '+h12(b.x)+' · Envío '+money(b.env)+'</div></div></div>'+
+ (op?'':'<p class="closedmsg">Este negocio está cerrado ahorita, así que no recibe pedidos. Abre a las '+h12(b.o)+'.</p>')+
+ b.m.map((m,i)=>{const q=S.cart[i]||0;return '<div class="item"><span><b>'+esc(m[0])+'</b><span class="meta">'+money(m[1])+'</span></span><span class="step"><button data-dec="'+i+'" aria-label="Quitar '+esc(m[0])+'" '+(q?'':'disabled')+'>−</button><span>'+q+'</span><button class="add" data-inc="'+i+'" aria-label="Agregar '+esc(m[0])+'" '+(op?'':'disabled')+'>+</button></span></div>'}).join('');
+}
+function cart(){
+ const b=biz(S.b),f=S.f,ls=lines();
+ return '<button class="back" data-go="menu">← Seguir pidiendo</button><h2 style="margin:0 0 10px;font-size:26px">Tu pedido en '+esc(b.n)+'</h2><div class="sum">'+
+ ls.map(x=>'<div class="row"><span>'+x.q+' × '+esc(x.n)+'</span><span>'+money(x.p*x.q)+'</span></div>').join('')+
+ '<div class="row"><span>Envío</span><span>'+money(b.env)+'</span></div><div class="row tot"><span>Total</span><span>'+money(sub()+b.env)+'</span></div></div>'+
+ '<form id="frm" novalidate><label for="f-nom">Tu nombre</label><input id="f-nom" autocomplete="given-name" value="'+esc(f.nom)+'">'+
+ '<label for="f-col">Colonia</label><select id="f-col"><option value="">Escoge tu colonia</option>'+COLS.map(c=>'<option'+(f.col===c?' selected':'')+'>'+c+'</option>').join('')+'</select>'+
+ '<label for="f-dir">Calle y número</label><input id="f-dir" autocomplete="street-address" value="'+esc(f.dir)+'">'+
+ '<label for="f-ref">Referencias (opcional)</label><input id="f-ref" placeholder="Casa azul, junto a la tienda" value="'+esc(f.ref)+'">'+
+ '<label>Cómo vas a pagar</label><div class="pay">'+['Efectivo','Transferencia'].map(p=>'<label><input type="radio" name="pago" id="f-p-'+p+'" value="'+p+'"'+(f.pago===p?' checked':'')+'>'+p+'</label>').join('')+'</div>'+
+ '<label for="f-nota">Notas para el negocio (opcional)</label><textarea id="f-nota" rows="2" placeholder="Sin cebolla, salsa aparte">'+esc(f.nota)+'</textarea>'+
+ '<p class="err" id="err"></p><button class="big" type="submit">Enviar pedido por WhatsApp</button></form>';
+}
+function done(){
+ const o=S.last;
+ return '<p class="note">Tu pedido está listo</p><div class="code">'+esc(o.code)+'</div><p style="margin:0"><b>Falta un paso:</b> toca el botón verde para mandárselo a <b>'+esc(o.negocio)+'</b> por WhatsApp. Si no lo mandas, no le llega.</p>'+
+ '<a class="big" href="'+esc(o.url)+'">Mandar por WhatsApp</a><div class="bubble">'+esc(o.msg)+'</div>'+
+ '<button class="big ghost" data-go="list" style="margin-top:12px">Hacer otro pedido</button>';
+}
+function load(){return '<p class="note">Cargando negocios…</p>'+'<div class="biz sk"></div>'.repeat(3)}
+function fail(){return '<p class="closedmsg" style="margin-top:8px">No se pudo cargar la lista de negocios. Revisa tu internet e intenta otra vez.</p><button class="big ghost" data-retry="1">Reintentar</button>'}
+function config(){return '<p class="closedmsg" style="margin-top:8px">Falta pegar el link de la hoja (el que termina en /exec) al principio de este archivo, en la línea que dice PEGA_AQUI_TU_LINK.</p>'}
+function render(){
+ app.innerHTML=({list,menu,cart,done,load,fail,config})[S.v]();
+ const n=count();
+ bar.hidden=!(S.v==='menu'&&n);
+ if(!bar.hidden)bar.innerHTML='<button data-go="cart"><span>Ver pedido ('+n+')</span><em>'+money(sub())+'</em></button>';
+ save();
+}
+function save(){try{localStorage.setItem('vj_cliente',JSON.stringify({nom:S.f.nom,col:S.f.col,dir:S.f.dir,ref:S.f.ref,pago:S.f.pago}))}catch(e){}}
+try{const g=JSON.parse(localStorage.getItem('vj_cliente')||'null');if(g)Object.keys(g).forEach(k=>{if(k in S.f&&typeof g[k]==='string')S.f[k]=g[k]})}catch(e){}
+const API_OK=/^https:\/\/script\.google(usercontent)?\.com\//.test(API);
+let ultimaCarga=0;
+function aplicar(d){B=Array.isArray(d.negocios)?d.negocios:[];WA_MARCA=d.waMarca||''}
+function cargar(){
+ if(!API_OK){S.v='config';render();return}
+ if(S.v==='load'){try{const c=JSON.parse(localStorage.getItem('vj_datos')||'null');if(c&&Date.now()-c.t<7*864e5&&c.d){aplicar(c.d);S.v='list';render()}}catch(e){}}
+ const antes=S.b&&biz(S.b),menuAntes=antes?JSON.stringify(antes.m):'',habia=count();
+ fetch(API+'?api=datos',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+  if(!d||!d.ok)throw 0;
+  ultimaCarga=Date.now();
+  try{localStorage.setItem('vj_datos',JSON.stringify({t:ultimaCarga,d}))}catch(e){}
+  aplicar(d);
+  let cambio=false;
+  if(S.b){const b=biz(S.b);
+   if(!b){S.b=null;S.cart={};cambio=true;if(S.v==='menu'||S.v==='cart')S.v='list'}
+   else if(habia&&JSON.stringify(b.m)!==menuAntes){S.cart={};cambio=true;if(S.v==='cart')S.v='menu'}}
+  if(S.v==='load'||S.v==='fail')S.v='list';
+  if(S.v==='list'||S.v==='menu'||cambio)render();
+ }).catch(()=>{if(S.v==='load'){S.v='fail';render()}});
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&API_OK&&Date.now()-ultimaCarga>5*60e3&&S.v!=='load')cargar()});
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,a');if(!t)return;
+ const d=t.dataset;
+ if(d.cat){S.cat=d.cat;render();return}
+ if(d.biz){if(S.b!==d.biz){S.b=d.biz;S.cart={}}S.v='menu';render();scrollTo(0,0);return}
+ if(d.inc!=null){S.cart[d.inc]=(S.cart[d.inc]||0)+1;render();return}
+ if(d.dec!=null){S.cart[d.dec]=Math.max(0,(S.cart[d.dec]||0)-1);render();return}
+ if(d.retry){S.v='load';render();cargar();return}
+ if(d.go){if(d.go==='list'&&S.v==='done'){S.cart={};S.b=null}S.v=d.go;render();scrollTo(0,0);return}
+
+});
+document.addEventListener('input',e=>{
+ const id=e.target.id;
+ const k={'f-nom':'nom','f-col':'col','f-dir':'dir','f-ref':'ref','f-nota':'nota'}[id];
+ if(k)S.f[k]=e.target.value;
+ if(e.target.name==='pago')S.f.pago=e.target.value;
+ save();
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();
+ const f=S.f,err=document.getElementById('err'),btn=e.target.querySelector('button[type=submit]');
+ if(!f.nom.trim()||!f.col||!f.dir.trim()){err.textContent='Falta tu nombre, tu colonia o tu dirección.';return}
+ btn.disabled=true;btn.textContent='Preparando tu pedido…';err.textContent='';
+ const b=biz(S.b);
+ const items=Object.keys(S.cart).map(i=>({i:+i,q:S.cart[i],n:b.m[i]&&b.m[i][0]})).filter(x=>x.q>0);
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
+ fetch(API,{method:'POST',body:JSON.stringify({negocio:S.b,items,cliente:f}),signal:ctl.signal})
+  .then(r=>r.json())
+  .then(r=>{clearTimeout(tm);if(!r||!r.ok)throw {srv:(r&&r.error)||''};S.last=r;S.v='done';render();scrollTo(0,0)})
+  .catch(x=>{clearTimeout(tm);btn.disabled=false;btn.textContent='Enviar pedido por WhatsApp';
+   err.textContent=(x&&x.srv)||'No se pudo enviar. Revisa tu internet e intenta otra vez.';
+   if(x&&x.srv)cargar()});
+});
+render();
+cargar();
+}
+</script>
+</body>
+</html>
