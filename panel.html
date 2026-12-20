@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbwp8xKYXdVRITMIrhGW-LKlS-r-BiwJNC_Vy4HhJR7lkGVAHrBAwY6zH7EtGTi9fsUMSA/exec';
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Panel · VJ Conecta</title>
+<meta name="theme-color" content="#d63a2f">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Mi panel VJ">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:light dark;--red:#d63a2f;--wa:#1f8f4e;--bg:light-dark(#fff,#17110f);--card:light-dark(#fff,#221a17);--soft:light-dark(#fbf1ed,#2a201c);--ink:light-dark(#1d1412,#f6efe9);--mute:light-dark(#6b5c57,#b9aaa3);--line:light-dark(#eadfdb,#3a2e2a);--ok:light-dark(#1f7a37,#62d17f);--amb:light-dark(#9a5a00,#f0b45a);--yel:#ffc93c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{background:var(--red);color:#fff;padding:16px 0 18px}
+.brand{font-weight:800;font-size:15px;opacity:.9}
+h1{font-size:28px;line-height:1.15;margin:4px 0 0}
+main{padding:16px 0 48px}
+h2{font-size:18px;margin:24px 0 8px}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600;padding:6px}
+.seg button[aria-pressed=true]{color:#fff;border-color:transparent}
+.seg [data-e=abierto][aria-pressed=true]{background:var(--wa)}
+.seg [data-e=ocupado][aria-pressed=true]{background:#b86b00}
+.seg [data-e=pausa][aria-pressed=true]{background:var(--red)}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.num{background:var(--soft);border-radius:14px;padding:12px 14px}
+.num b{display:block;font-size:24px;line-height:1.2}
+.num span{font-size:13px;color:var(--mute)}
+.ped{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px;background:var(--card)}
+.ped .top{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.ped p{margin:4px 0 0;font-size:15px}
+.chip{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.chip.entregado,.chip.aceptado{color:var(--ok)}.chip.cancelado,.chip.no_llego,.chip.sin_respuesta{color:var(--red)}.chip.mandado{color:var(--amb)}
+.link{border:0;background:none;color:var(--red);padding:8px 0 0;font-size:14px;text-decoration:underline}
+.dish{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.dish .p{color:var(--mute);font-size:14px}
+.tog{min-width:108px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.tog[aria-pressed=true]{background:var(--wa);border-color:var(--wa);color:#fff}
+.err{background:var(--soft);border-radius:14px;padding:14px;margin-top:16px}
+.ghost{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin-top:16px}
+.sk{height:80px;border-radius:14px;background:var(--soft);margin:0 0 8px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">VJ Conecta · Panel de negocio</div><h1 id="nom">Tu negocio</h1></div></header>
+<main class="wrap" id="app" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div></main>
+<script>
+{
+const q=new URLSearchParams(location.search),N=q.get('n')||'',K=q.get('k')||'';
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>{n=Number(n);return '$'+n.toLocaleString('es-MX',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{})};
+const EST={mandado:'Nuevo',aceptado:'Aceptado',entregado:'Entregado',cancelado:'Cancelado',no_llego:'No llegó',sin_respuesta:'Sin respuesta'};
+const AYUDA={abierto:'Recibes pedidos normal.',ocupado:'Recibes pedidos, pero la página avisa que tardas 20 minutos más.',pausa:'La página no deja que te pidan hasta que vuelvas a abrir.'};
+let D=null,aviso='';
+function fecha(iso){const m=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return Number(iso.slice(8,10))+' '+m[Number(iso.slice(5,7))-1]}
+function render(){
+ if(!D)return;
+ document.getElementById('nom').textContent=D.negocio.n;
+ const s=D.semana,pagar=Math.round((s.comision-s.regalos)*100)/100;
+ app.innerHTML=(aviso?'<p class="err" role="alert">'+esc(aviso)+'</p>':'')+
+ '<h2>¿Cómo estás ahorita?</h2><div class="seg" role="group" aria-label="Estado del negocio">'+
+ [['abierto','Abierto'],['ocupado','Mucho trabajo'],['pausa','Pausar']].map(([e,t])=>'<button data-e="'+e+'" aria-pressed="'+(D.negocio.estado===e)+'">'+t+'</button>').join('')+
+ '</div><p class="note">'+AYUDA[D.negocio.estado]+'</p>'+
+ '<h2>Pedidos de hoy</h2>'+(D.hoy.length?D.hoy.map(p=>'<div class="ped"><div class="top"><span>'+esc(p.code)+' · '+esc(p.hora)+'</span><span class="chip '+esc(p.estado)+'">'+(EST[p.estado]||esc(p.estado))+'</span></div><p>'+esc(p.platillos)+'</p><p class="note">Total '+money(p.total)+(p.gratis?' · envío gratis, lo paga VJ Conecta':'')+'</p>'+
+  (['mandado','aceptado'].includes(p.estado)?'<button class="link" data-c="'+esc(p.code)+'">Este pedido no se hizo</button>':'')+'</div>').join(''):'<p class="note">Todavía no hay pedidos hoy.</p>')+
+ '<h2>Tus números desde el '+fecha(D.desde)+'</h2><div class="nums">'+
+ '<div class="num"><b>'+s.pedidos+'</b><span>pedidos por VJ Conecta</span></div>'+
+ '<div class="num"><b>'+money(s.ventas)+'</b><span>en ventas</span></div>'+
+ '<div class="num"><b>'+money(s.comision)+'</b><span>comisión ('+D.porcentaje+'%)</span></div>'+
+ '<div class="num"><b>'+money(pagar)+'</b><span>'+(s.regalos?'a pagar, ya con −'+money(s.regalos)+' de envíos gratis':'a pagar esta semana')+'</span></div></div>'+
+ '<h2>Tu menú</h2><p class="note">Toca para marcar lo que se acabó. Se quita de la página al momento.</p>'+
+ D.menu.map(m=>'<div class="dish"><span><b>'+esc(m.n)+'</b><br><span class="p">'+money(m.p)+'</span></span><button class="tog" data-m="'+esc(m.n)+'" aria-pressed="'+m.ok+'">'+(m.ok?'Hay':'Se acabó')+'</button></div>').join('')+
+ '<button class="ghost" data-r="1">Actualizar</button><p class="note">Este link es solo tuyo, no lo compartas. Guárdalo en tu pantalla de inicio para abrirlo como app.</p>';
+}
+function fallo(t){app.innerHTML='<p class="err">'+esc(t)+'</p><button class="ghost" data-r="1">Intentar otra vez</button>'}
+function cargar(){
+ if(!N||!K){fallo('Este link está incompleto. Pídele tu link del panel a VJ Conecta.');return}
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+ fetch(API+'?api=panel&n='+encodeURIComponent(N)+'&k='+encodeURIComponent(K),{cache:'no-store',signal:ctl.signal})
+  .then(r=>r.json()).then(d=>{clearTimeout(tm);if(!d.ok){fallo(d.error||'No se pudo abrir el panel.');return}D=d;aviso='';render()})
+  .catch(()=>{clearTimeout(tm);if(D){aviso='No hay conexión. Lo que ves puede no estar al día.';render()}else fallo('No se pudo conectar. Revisa tu internet.')});
+}
+function mandar(o,deshacer){
+ return fetch(API,{method:'POST',body:JSON.stringify(Object.assign({n:N,k:K},o))}).then(r=>r.json())
+  .then(r=>{if(!r.ok)throw new Error(r.error||'');aviso='';cargar()})
+  .catch(e=>{deshacer();aviso=(e&&e.message)||'No se guardó. Revisa tu internet e intenta otra vez.';render()});
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ const d=t.dataset;
+ if(d.r){cargar();return}
+ if(d.e&&D&&D.negocio.estado!==d.e){const antes=D.negocio.estado;D.negocio.estado=d.e;render();mandar({accion:'panel_estado',valor:d.e},()=>{D.negocio.estado=antes});return}
+ if(d.m&&D){const m=D.menu.find(x=>x.n===d.m);if(!m)return;m.ok=!m.ok;render();mandar({accion:'panel_platillo',platillo:m.n,disponible:m.ok},()=>{m.ok=!m.ok});return}
+ if(d.c&&D){if(!confirm('¿Seguro que el pedido '+d.c+' no se hizo? Ya no te lo vamos a cobrar.'))return;const p=D.hoy.find(x=>x.code===d.c),antes=p.estado;p.estado='cancelado';render();mandar({accion:'panel_cancelar',code:d.c},()=>{p.estado=antes})}
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargar()});
+setInterval(()=>{if(document.visibilityState==='visible')cargar()},60000);
+cargar();
+}
+</script>
+</body>
+</html>
