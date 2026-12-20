@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbwp8xKYXdVRITMIrhGW-LKlS-r-BiwJNC_Vy4HhJR7lkGVAHrBAwY6zH7EtGTi9fsUMSA/exec';
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prueba de conexión · VJ Conecta</title>
+<meta name="theme-color" content="#d63a2f">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--red:#d63a2f;--wa:#1f8f4e;--bg:light-dark(#fff,#17110f);--soft:light-dark(#fbf1ed,#2a201c);--ink:light-dark(#1d1412,#f6efe9);--mute:light-dark(#6b5c57,#b9aaa3);--line:light-dark(#eadfdb,#3a2e2a);--ok:light-dark(#1f7a37,#62d17f)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--red);color:#fff;padding:18px 16px}
+header b{font-size:15px;opacity:.9}
+h1{margin:4px 0 0;font-size:26px;line-height:1.2}
+main{max-width:640px;margin:0 auto;padding:16px}
+label{display:block;font-weight:600;margin:0 0 6px}
+select,button,a.btn{font:inherit;width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:inherit;padding:0 14px}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;margin-top:12px}
+a.btn{display:flex;align-items:center;justify-content:center;background:var(--wa);border-color:var(--wa);color:#fff;font-weight:700;text-decoration:none;margin-top:10px}
+ul{list-style:none;padding:0;margin:16px 0 0}
+li{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+li .i{width:24px;flex:none;text-align:center;font-weight:700}
+li .ok{color:var(--ok)}li .no{color:var(--red)}
+li small{display:block;color:var(--mute)}
+.res{margin-top:16px;padding:14px;border-radius:14px;background:var(--soft);font-weight:600}
+.note{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header><b>VJ Conecta</b><h1>Prueba de conexión</h1></header>
+<main>
+<p>Ábrela con <b>datos</b> (el WiFi apagado) para saber si VJ Conecta funciona en tu compañía de celular.</p>
+<label for="cia">¿Qué compañía tienes?</label>
+<select id="cia"><option value="">Escoge</option><option>Telcel</option><option>AT&amp;T</option><option>Movistar</option><option>Bait</option><option>Otra</option></select>
+<button class="go" id="go">Probar ahora</button>
+<ul id="lista" aria-live="polite"></ul>
+<div id="fin"></div>
+<p class="note">Esta prueba no guarda nada ni manda pedidos.</p>
+</main>
+<script>
+{
+const lista=document.getElementById('lista'),fin=document.getElementById('fin');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let wa='';
+function linea(ok,t,d){lista.insertAdjacentHTML('beforeend','<li><span class="i '+(ok?'ok':'no')+'">'+(ok?'✓':'✗')+'</span><span>'+esc(t)+(d?'<small>'+esc(d)+'</small>':'')+'</span></li>');return ok}
+function tiempo(p,ms){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms);return p(ctl.signal).finally(()=>clearTimeout(tm))}
+async function probar(){
+ const cia=document.getElementById('cia').value||'sin decir';
+ lista.innerHTML='';fin.innerHTML='';
+ const r=[];
+ r.push(linea(true,'La página abrió','Las páginas de GitHub sí cargan en esta red.'));
+ r.push(linea(navigator.onLine,'El celular dice que hay internet',navigator.onLine?'':'Revisa que los datos estén prendidos.'));
+ let t0=performance.now();
+ try{const d=await tiempo(s=>fetch(API+'?api=datos',{cache:'no-store',signal:s}).then(x=>x.json()),15000);wa=d.waMarca||'';
+  r.push(linea(!!d.ok,'Lista de negocios',(d.ok?(d.negocios||[]).length+((d.negocios||[]).length===1?' negocio en ':' negocios en '):'Error en ')+Math.round(performance.now()-t0)+' ms'))}
+ catch(e){r.push(linea(false,'Lista de negocios','No llegó a la hoja de Google ('+(e.name==='AbortError'?'tardó más de 15 s':'sin conexión')+').'))}
+ t0=performance.now();
+ try{await tiempo(s=>fetch(API,{method:'POST',body:JSON.stringify({accion:'prueba'}),signal:s}).then(x=>x.json()),15000);
+  r.push(linea(true,'Enviar pedidos','Respondió en '+Math.round(performance.now()-t0)+' ms'))}
+ catch(e){r.push(linea(false,'Enviar pedidos','No se pudo enviar a la hoja. La página usaría el modo sin internet.'))}
+ try{const x=await tiempo(s=>fetch('icon-192.png?p='+Date.now(),{cache:'no-store',signal:s}),10000);r.push(linea(x.ok,'Imágenes y fotos',''))}
+ catch(e){r.push(linea(false,'Imágenes y fotos','No cargaron.'))}
+ let sw=false;try{sw=!!(navigator.serviceWorker&&(await navigator.serviceWorker.getRegistration()))}catch(e){}
+ linea(sw,'Modo sin megas',sw?'Ya está guardada en este celular.':'Se activa la primera vez que abres vjconecta-mx.github.io.');
+ const c=navigator.connection&&navigator.connection.effectiveType?' · red '+navigator.connection.effectiveType:'';
+ const todo=r.every(Boolean);
+ const texto='Prueba VJ Conecta · '+cia+c+' · '+(todo?'TODO BIEN':'FALLÓ: '+Array.from(lista.querySelectorAll('li')).filter(li=>li.querySelector('.no')).map(li=>li.querySelector('span:last-child').firstChild.textContent).join(', '));
+ fin.innerHTML='<div class="res">'+(todo?'✓ VJ Conecta funciona con '+esc(cia)+'.':'✗ Algo falló con '+esc(cia)+'. Manda este resultado.')+'</div>'+
+  (wa?'<a class="btn" href="https://wa.me/'+esc(wa)+'?text='+encodeURIComponent(texto)+'">Mandar resultado por WhatsApp</a>':'<p class="note">Toma captura de pantalla y mándasela a VJ Conecta.</p>');
+}
+document.getElementById('go').addEventListener('click',probar);
+}
+</script>
+</body>
+</html>

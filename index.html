@@ -247,9 +247,11 @@ function save(){LS.set('vj_cliente',{nom:S.f.nom,col:S.f.col,dir:S.f.dir,ref:S.f
 const API_OK=/^https:\/\/script\.google(usercontent)?\.com\//.test(API);
 let ultimaCarga=0;
 function aplicar(d){B=Array.isArray(d.negocios)?d.negocios:[];WA_MARCA=d.waMarca||'';AVISO=d.aviso||'';SELLOS=d.sellos||null}
-function post(o,ms){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms||25000);return fetch(API,{method:'POST',body:JSON.stringify(o),signal:ctl.signal}).then(r=>r.json()).finally(()=>clearTimeout(tm))}
+function post(o,ms,reintento){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms||25000);return fetch(API,{method:'POST',body:JSON.stringify(o),signal:ctl.signal}).then(r=>r.json()).finally(()=>clearTimeout(tm))
+ .catch(x=>{if(!reintento&&x&&x.name==='TypeError'&&!ctl.signal.aborted)return new Promise(r=>setTimeout(r,1500)).then(()=>post(o,ms,true));throw x})}
 function sincronizar(){const c=LS.get('vj_cola',[]);if(!c.length)return;post({accion:'sincronizar',d:ID,pedidos:c}).then(r=>{if(r&&r.ok)LS.set('vj_cola',LS.get('vj_cola',[]).filter(x=>!c.some(y=>y.code===x.code)))}).catch(()=>{})}
-function cargar(){
+function cargar(intento){
+ intento=intento||0;
  if(!API_OK){S.v='config';render();return}
  if(S.v==='load'){const c=LS.get('vj_datos',null);if(c&&Date.now()-c.t<7*864e5&&c.d){aplicar(c.d);S.v='list';render()}}
  const antes=S.b&&biz(S.b),menuAntes=antes?JSON.stringify(antes.m):'',habia=count();
@@ -266,7 +268,7 @@ function cargar(){
   if(S.v==='load'||S.v==='fail')S.v='list';
   if(S.v==='list'||S.v==='menu'||cambio)render();
   sincronizar();
- }).catch(()=>{clearTimeout(tm);if(S.v==='load'){S.v='fail';render()}});
+ }).catch(()=>{clearTimeout(tm);if(intento<1){setTimeout(()=>cargar(intento+1),2000);return}if(S.v==='load'){S.v='fail';render()}});
 }
 function armar(code,b,ls,f,gr){
  const s=ls.reduce((t,x)=>t+x.p*x.q,0);
