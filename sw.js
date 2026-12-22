@@ -1,5 +1,5 @@
 // VJ Conecta: guarda la página en el celular para que abra aunque no haya datos.
-const CACHE = 'vj-v4';
+const CACHE = 'vj-v5';
 const BASE = ['./', 'index.html', 'aviso.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -15,6 +15,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;   // la hoja de Google y las letras van directo
+  if (u.pathname.endsWith('version.json')) return;                  // siempre se pregunta a internet
   if (r.mode === 'navigate' || /(\.html|\/)$/.test(u.pathname)) { e.respondWith(primeroRed(r, u)); return; }
   e.respondWith(caches.match(r).then(c => {
     const red = fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(cc => cc.put(r, cp)); } return res; });
@@ -30,7 +31,7 @@ function primeroRed(r, u) {
     let listo = false;
     const fin = res => { if (!listo && res) { listo = true; resolve(res); } };
     const t = setTimeout(() => copia().then(fin), 4000);
-    fetch(r).then(res => {
+    fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {   // no usa la copia vieja del navegador
       clearTimeout(t);
       if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); }
       fin(res);

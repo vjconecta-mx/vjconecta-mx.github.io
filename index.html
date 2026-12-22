@@ -105,7 +105,10 @@ h4{margin:22px 0 4px;font-size:16px}
 .scroll{overflow-x:auto}
 .banner{background:var(--yel);color:#1d1412;border-radius:14px;padding:12px 14px;margin:4px 0 12px;font-weight:500}
 .card{background:var(--soft);border-radius:16px;padding:12px 14px;margin:0 0 10px}
-.card{position:relative}.card b{display:block;margin-bottom:2px}
+.card{position:relative}
+.nueva{display:flex;gap:10px;align-items:center;justify-content:space-between;border:2px solid var(--wa);border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--soft);font-size:14px}
+.nueva button{flex:none;border:0;border-radius:10px;padding:9px 12px;background:var(--wa);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.ver{opacity:.6}.card b{display:block;margin-bottom:2px}
 .card.x b{padding-right:40px}
 .cerrar{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--mute);font-size:22px;line-height:1}
 .cerrar:hover{background:var(--line)}
@@ -162,7 +165,8 @@ const RANGO={open:4,busy:3,full:2,pausa:1,closed:0},TXT={open:'Abierto',busy:'Mu
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const turno=id=>{let h=2166136261;for(const c of hoy()+id){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const entrega=(b,col)=>!b.z||!b.z.length||!col||b.z.some(z=>normal(z)===normal(col));
-let S={v:'load',cat:'Todos',q:'',quitar:false,b:null,cart:{},f:{nom:'',col:'',dir:'',ref:'',pago:'Efectivo',nota:''},last:null,err:''};
+const VERSION='5';
+let S={v:'load',cat:'Todos',q:'',quitar:false,nueva:false,b:null,cart:{},f:{nom:'',col:'',dir:'',ref:'',pago:'Efectivo',nota:''},last:null,err:''};
 const lines=()=>{const b=biz(S.b);return b?b.m.map((m,i)=>({n:m[0],p:m[1],q:S.cart[i]||0})).filter(x=>x.q):[]};
 const sub=()=>lines().reduce((s,x)=>s+x.p*x.q,0);
 const count=()=>lines().reduce((s,x)=>s+x.q,0);
@@ -202,7 +206,7 @@ function list(){
  '<div class="chips" role="group" aria-label="Tipo de comida">'+cats().map(c=>'<button data-cat="'+esc(c)+'" aria-pressed="'+(S.cat===c)+'">'+esc(c)+'</button>').join('')+'</div>'+
  '<div id="res">'+resultados()+'</div>'+foot();
 }
-function foot(){return '<p class="foot">¿Tienes un negocio y quieres aparecer aquí? <a href="negocios.html">Mira cómo funciona</a>.<br>'+'VJ Conecta te conecta con el negocio; el negocio prepara y entrega tu pedido. <a href="aviso.html">Aviso de privacidad</a></p>'}
+function foot(){return '<p class="foot">¿Tienes un negocio y quieres aparecer aquí? <a href="negocios.html">Mira cómo funciona</a>.<br>'+'VJ Conecta te conecta con el negocio; el negocio prepara y entrega tu pedido. <a href="aviso.html">Aviso de privacidad</a> · <span class="ver">Versión '+VERSION+'</span></p>'}
 function menu(){
  const b=biz(S.b),st=estado(b),op=puede(b);
  const msg={closed:'Este negocio está cerrado ahorita, así que no recibe pedidos. Abre a las '+h12(b.o)+'.',pausa:'Este negocio no está recibiendo pedidos ahorita. Vuelve más tarde o escoge otro.',full:'Este negocio tiene muchos pedidos ahorita. Vuelve en unos minutos o escoge otro negocio.',busy:'Tiene mucho trabajo: tu pedido tarda unos '+b.t+' min.'}[st];
@@ -241,7 +245,7 @@ function load(){return '<p class="note">Cargando negocios…</p>'+'<div class="b
 function fail(){return '<p class="closedmsg" style="margin-top:8px">No se pudo cargar la lista de negocios. Revisa tu internet e intenta otra vez.</p><button class="big ghost" data-retry="1">Reintentar</button>'}
 function config(){return '<p class="closedmsg" style="margin-top:8px">Falta pegar el link de la hoja (el que termina en /exec) al principio de este archivo, en la línea que dice PEGA_AQUI_TU_LINK.</p>'}
 function render(){
- app.innerHTML=({list,menu,cart,done,load,fail,config})[S.v]();
+ app.innerHTML=(S.nueva?'<p class="nueva" role="status"><span>Hay una versión nueva de VJ Conecta.</span><button data-upd="1">Actualizar</button></p>':'')+({list,menu,cart,done,load,fail,config})[S.v]();
  const n=count();
  bar.hidden=!(S.v==='menu'&&n);
  if(!bar.hidden)bar.innerHTML='<button data-go="cart"><span>Ver pedido ('+n+')</span><em>'+money(sub())+'</em></button>';
@@ -292,7 +296,18 @@ function sinInternet(){
  S.last={code,msg,url:'https://wa.me/'+b.wa+'?text='+encodeURIComponent(msg),negocio:b.n,t:b.t,offline:true};
  recordar(S.last,b);S.err='';S.v='done';render();scrollTo(0,0);
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&API_OK&&Date.now()-ultimaCarga>5*60e3&&S.v!=='load')cargar()});
+// Si hay una versión nueva de la página, se actualiza sola (si no estás a media compra) o te deja un botón.
+let ultimaRevision=0;
+function revisarVersion(){
+ if(Date.now()-ultimaRevision<60e3)return;ultimaRevision=Date.now();
+ fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+  if(!j||!j.v||String(j.v)===VERSION)return;
+  try{navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}catch(e){}
+  if(!count()&&['list','load','fail'].includes(S.v)&&LS.get('vj_recarga','')!==String(j.v)){LS.set('vj_recarga',String(j.v));location.reload();return}
+  if(!S.nueva){S.nueva=true;render()}
+ }).catch(()=>{});
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;revisarVersion();if(API_OK&&Date.now()-ultimaCarga>5*60e3&&S.v!=='load')cargar()});
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a');if(!t)return;
  const d=t.dataset;
@@ -300,6 +315,7 @@ document.addEventListener('click',e=>{
  if(d.biz){if(S.b!==d.biz){S.b=d.biz;S.cart={}}S.v='menu';render();scrollTo(0,0);return}
  if(d.inc!=null){S.cart[d.inc]=(S.cart[d.inc]||0)+1;render();return}
  if(d.dec!=null){S.cart[d.dec]=Math.max(0,(S.cart[d.dec]||0)-1);render();return}
+ if(d.upd){t.disabled=true;t.textContent='Actualizando…';try{navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).finally(()=>location.reload())}catch(x){location.reload()}return}
  if(d.retry){S.v='load';render();cargar();return}
  if(d.x){S.quitar=true;render();const b=document.querySelector('[data-xs="no"]');if(b)b.focus();return}
  if(d.xs){if(d.xs==='si')LS.del('vj_ultimo');S.quitar=false;render();return}
@@ -342,6 +358,7 @@ document.addEventListener('submit',e=>{
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
 cargar();
+setTimeout(revisarVersion,3000);
 }
 </script>
 </body>

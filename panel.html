@@ -113,8 +113,21 @@ document.addEventListener('click',e=>{
  if(d.m&&D){const m=D.menu.find(x=>x.n===d.m);if(!m)return;m.ok=!m.ok;render();mandar({accion:'panel_platillo',platillo:m.n,disponible:m.ok},()=>{m.ok=!m.ok});return}
  if(d.c&&D){if(!confirm('¿Seguro que el pedido '+d.c+' no se hizo? Ya no te lo vamos a cobrar.'))return;const p=D.hoy.find(x=>x.code===d.c),antes=p.estado;p.estado='cancelado';render();mandar({accion:'panel_cancelar',code:d.c},()=>{p.estado=antes})}
 });
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargar()});
+// Si subimos una versión nueva del panel, se recarga sola una vez.
+const VERSION='5';
+function revisarVersion(){
+ fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+  if(!j||!j.v||String(j.v)===VERSION)return;
+  let ya='';try{ya=localStorage.getItem('vj_recarga_panel')||''}catch(e){}
+  if(ya===String(j.v))return;
+  try{localStorage.setItem('vj_recarga_panel',String(j.v))}catch(e){}
+  location.reload();
+ }).catch(()=>{});
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){cargar();revisarVersion()}});
 setInterval(()=>{if(document.visibilityState==='visible')cargar()},60000);
+setInterval(()=>{if(document.visibilityState==='visible')revisarVersion()},5*60000);
+setTimeout(revisarVersion,3000);
 cargar();
 }
 </script>
