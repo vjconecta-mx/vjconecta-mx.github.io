@@ -114,7 +114,7 @@ document.addEventListener('click',e=>{
  if(d.c&&D){if(!confirm('¿Seguro que el pedido '+d.c+' no se hizo? Ya no te lo vamos a cobrar.'))return;const p=D.hoy.find(x=>x.code===d.c),antes=p.estado;p.estado='cancelado';render();mandar({accion:'panel_cancelar',code:d.c},()=>{p.estado=antes})}
 });
 // Si subimos una versión nueva del panel, se recarga sola una vez.
-const VERSION='5';
+const VERSION='6';
 function revisarVersion(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||String(j.v)===VERSION)return;
