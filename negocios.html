@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbwp8xKYXdVRITMIrhGW-LKlS-r-BiwJNC_Vy4HhJR7lkGVAHrBAwY6zH7EtGTi9fsUMSA/exec';
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VJ Conecta para negocios · Más pedidos por WhatsApp</title>
+<meta name="description" content="Tu menú con fotos donde la gente de Villa Juárez escoge qué cenar. Los pedidos te llegan a tu WhatsApp. Primer mes gratis.">
+<meta name="theme-color" content="#d63a2f">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="VJ Conecta para negocios · Más pedidos por WhatsApp">
+<meta property="og:description" content="Tu menú con fotos donde la gente de Villa escoge qué cenar. Los pedidos te llegan a tu WhatsApp. Primer mes gratis.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vjconecta-mx.github.io/negocios.html">
+<meta property="og:image" content="https://vjconecta-mx.github.io/compartir-negocios.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--red:#d63a2f;--wa:#1f8f4e;--bg:light-dark(#fff,#17110f);--card:light-dark(#fff,#221a17);--soft:light-dark(#fbf1ed,#2a201c);--ink:light-dark(#1d1412,#f6efe9);--mute:light-dark(#6b5c57,#b9aaa3);--line:light-dark(#eadfdb,#3a2e2a);--yel:#ffc93c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+header{background:var(--red);color:#fff;padding:20px 0 34px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.brand a{text-decoration:none}
+h1{font-size:clamp(34px,9vw,52px);line-height:1.05;margin:22px 0 12px;font-weight:800;letter-spacing:-.5px}
+.lead{font-size:19px;margin:0 0 22px;max-width:34ch}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.btn.w{background:#fff;color:var(--red)}
+.btn.o{border:2px solid #fff;color:#fff;background:none}
+.btn.g{background:var(--wa);color:#fff;width:100%}
+.btn.r{background:var(--red);color:#fff}
+.tag{display:inline-block;background:var(--yel);color:#1d1412;font-weight:700;font-size:14px;border-radius:999px;padding:4px 12px}
+section{padding:30px 0 6px}
+h2{font-size:28px;line-height:1.15;margin:0 0 14px;font-weight:800}
+.pasos{counter-reset:p;display:grid;gap:12px;padding:0;margin:0;list-style:none}
+.pasos li{counter-increment:p;display:flex;gap:14px;align-items:flex-start;background:var(--soft);border-radius:18px;padding:14px 16px}
+.pasos li::before{content:counter(p);flex:none;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center}
+.pasos b{display:block}
+.chat{background:light-dark(#e7f7ec,#16301f);border-radius:18px 18px 18px 4px;padding:12px 14px;font-size:15px;white-space:pre-line;margin-top:8px;max-width:340px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ben{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--card)}
+.ben b{display:block;font-size:18px;margin-bottom:4px}
+.precio{border:2px solid var(--red);border-radius:22px;padding:20px;background:var(--card)}
+.precio .big{font-size:44px;font-weight:800;line-height:1;color:var(--red)}
+.precio ul{margin:12px 0 0;padding-left:20px}
+.ej{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:14px}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+details p{margin:8px 0 0}
+form{background:var(--soft);border-radius:22px;padding:18px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:16px}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px}
+.hint{font-size:14px;color:var(--mute);margin:4px 0 0}
+.err{color:var(--red);font-weight:600;min-height:24px;margin:10px 0 0}
+.ok{background:var(--card);border-radius:16px;padding:14px;margin-top:12px}
+.ok pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;margin:8px 0 0;max-height:220px;overflow:auto}
+footer{color:var(--mute);font-size:14px;padding:30px 0 50px}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fff"/><circle cx="15" cy="17" r="9" fill="#d63a2f"/><path d="M15 5c-2.4 0-4.4 1.6-4.8 3.6 2-.5 3.7 0 4.8 1.3 1.1-1.3 2.8-1.8 4.8-1.3C19.4 6.6 17.4 5 15 5z" fill="#2f8f46"/></svg><a href="./">VJ Conecta</a><span style="font-weight:600;opacity:.9">para negocios</span></div>
+  <h1>Más pedidos por WhatsApp, sin pagar apps caras</h1>
+  <p class="lead">Tu menú con fotos en la página donde la gente de Villa Juárez escoge qué cenar. Los pedidos te llegan completos a tu WhatsApp.</p>
+  <p><span class="tag">Primer mes gratis</span></p>
+  <div class="ctas"><a class="btn w" href="#alta">Quiero aparecer</a><a class="btn o" href="panel.html?demo=1">Ver el panel de ejemplo</a></div>
+ </div>
+</header>
+<main class="wrap">
+ <section aria-labelledby="t-como">
+  <h2 id="t-como">Cómo funciona</h2>
+  <ol class="pasos">
+   <li><span><b>El cliente ve tu menú</b>Entra a vjconecta-mx.github.io, ve tus platillos con fotos y precios, y arma su pedido.</span></li>
+   <li><span><b>Te llega a tu WhatsApp, completo</b>Con platillos, total, dirección, referencias y forma de pago. Sin "¿qué me dijiste?".
+    <span class="chat">Pedido #VJ-0014 · VJ Conecta
+2 × Orden de 5 tacos · $220
+1 × Quesadilla · $45
+Envío: $25 · Total: $290 · Efectivo
+Dirección: Calle 1 #23, col. Tapacal
+Referencias: casa azul, junto a la tienda</span></span></li>
+   <li><span><b>Tú preparas y entregas como siempre</b>Con tu gente y tus precios. Nosotros solo te traemos el pedido.</span></li>
+  </ol>
+ </section>
+
+ <section aria-labelledby="t-ganas">
+  <h2 id="t-ganas">Lo que ganas</h2>
+  <div class="grid">
+   <div class="ben"><b>Clientes nuevos</b>Gente de Villa que no te conocía te encuentra cuando busca qué cenar.</div>
+   <div class="ben"><b>Pedidos sin errores</b>Todo llega escrito, con referencias para encontrar la casa.</div>
+   <div class="ben"><b>Tu propio panel</b>Pausa cuando estés lleno, marca lo que se acabó y ve cuánto vendiste.</div>
+   <div class="ben"><b>Fotos y promo del día</b>Tus platillos se antojan más, y tu promo sale arriba de tu menú.</div>
+   <div class="ben"><b>Sin apps ni tablets</b>Todo te llega al WhatsApp que ya usas. No instalas nada.</div>
+   <div class="ben"><b>Tú mandas</b>Tus precios, tu horario, tu envío y las colonias donde entregas.</div>
+  </div>
+ </section>
+
+ <section aria-labelledby="t-precio">
+  <h2 id="t-precio">Cuánto cuesta</h2>
+  <div class="precio">
+   <div class="big">7%</div>
+   <p style="margin:6px 0 0"><b>solo de lo que vendas por la página</b>, sin contar el envío, y nunca más de $25 por pedido.</p>
+   <ul>
+    <li><b>Primer mes gratis.</b></li>
+    <li>Sin inscripción, sin mensualidad y sin contrato. Te sales cuando quieras.</li>
+    <li>Los pedidos que te hacen directo, como siempre, no pagan nada.</li>
+    <li>Si un pedido no se hizo, lo marcas en tu panel y no se cobra.</li>
+   </ul>
+   <div class="ej">Ejemplo: un pedido de $200 de comida te cuesta <b>$14</b>. Uno de $400, <b>$25</b>.</div>
+  </div>
+ </section>
+
+ <section aria-labelledby="t-faq">
+  <h2 id="t-faq">Preguntas</h2>
+  <details><summary>¿Quién reparte?</summary><p>Tú, como ya lo haces. VJ Conecta no reparte: te trae pedidos.</p></details>
+  <details><summary>¿Cómo sé cuáles pedidos vinieron por la página?</summary><p>Todos traen un código como #VJ-0014. Solo esos cuentan para la comisión.</p></details>
+  <details><summary>¿Cómo se paga la comisión?</summary><p>Cada domingo te llega un resumen con tus pedidos, tus ventas y lo que toca pagar. Pagas por transferencia o en efectivo.</p></details>
+  <details><summary>¿Y si me lleno de pedidos?</summary><p>Desde tu panel pones "Mucho trabajo" para avisar que tardas más, o "Pausar" para dejar de recibir. También puedes poner un máximo de pedidos por hora.</p></details>
+  <details><summary>¿Y si un cliente me hace una broma?</summary><p>El pedido te llega desde el WhatsApp real del cliente, así que ves su número. Te recomendamos confirmar antes de cocinar.</p></details>
+  <details><summary>¿Tengo que tener fotos profesionales?</summary><p>No. Con fotos de tu celular, con buena luz, basta. Si no tienes, apareces con un ícono mientras tanto.</p></details>
+  <details><summary>¿Quién está detrás de VJ Conecta?</summary><p>Un proyecto de aquí de Villa Juárez, hecho para que los negocios del pueblo vendan más sin pagar comisiones de ciudad.</p></details>
+ </section>
+
+ <section id="alta" aria-labelledby="t-alta">
+  <h2 id="t-alta">Quiero aparecer</h2>
+  <p>Llena tus datos y mándanoslos por WhatsApp. Te damos de alta y te pasamos tu link del panel.</p>
+  <form id="frm" novalidate>
+   <label for="nom">Nombre del negocio</label><input id="nom" autocomplete="organization">
+   <label for="tipo">Tipo de comida</label>
+   <select id="tipo"><option value="">Escoge</option><option>Tacos</option><option>Mariscos</option><option>Pollo</option><option>Pizza</option><option>Hamburguesas</option><option>Antojitos</option><option>Comida</option></select>
+   <label for="wa">WhatsApp donde recibes pedidos</label><input id="wa" inputmode="tel" placeholder="10 dígitos" autocomplete="tel">
+   <div class="dos"><div><label for="abre">Abres a las</label><input id="abre" type="time" value="18:00"></div><div><label for="cierra">Cierras a las</label><input id="cierra" type="time" value="23:00"></div></div>
+   <div class="dos"><div><label for="envio">Costo de envío ($)</label><input id="envio" inputmode="numeric" placeholder="25"></div><div><label for="min">Tardas en entregar (min)</label><input id="min" inputmode="numeric" placeholder="30"></div></div>
+   <label for="zonas">Colonias donde entregas</label><input id="zonas" placeholder="Todas, o: Tapacal, Centro, Popular">
+   <label for="max">¿Cuántos pedidos aguantas por hora? (opcional)</label><input id="max" inputmode="numeric" placeholder="Ej. 8">
+   <label for="menu">Tu menú</label><textarea id="menu" rows="6" placeholder="Un platillo por línea, con su precio:&#10;Orden de 5 tacos - 110&#10;Quesadilla - 45"></textarea>
+   <p class="hint">Las fotos de tus platillos nos las mandas después por WhatsApp.</p>
+   <label class="chk"><input type="checkbox" id="acepto"><span>Acepto: el primer mes es gratis y después pago el 7% de lo que venda por la página (sin contar el envío, máximo $25 por pedido). Me puedo salir cuando quiera.</span></label>
+   <p class="err" id="err" role="alert"></p>
+   <button class="btn g" type="submit">Mandar mis datos por WhatsApp</button>
+  </form>
+  <div id="listo"></div>
+ </section>
+</main>
+<footer class="wrap">VJ Conecta · Villa Juárez, Navolato · <a href="./">Ver la página para clientes</a> · <a href="aviso.html">Aviso de privacidad</a></footer>
+<script>
+{
+let WA='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+try{fetch(API+'?api=datos',{cache:'no-store'}).then(r=>r.json()).then(d=>{WA=(d&&d.waMarca)||''}).catch(()=>{})}catch(e){}
+$('frm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const v=id=>$(id).value.trim(),err=$('err');
+ const tel=v('wa').replace(/\D/g,'');
+ if(!v('nom')||!v('tipo')){err.textContent='Falta el nombre del negocio o el tipo de comida.';return}
+ if(tel.length!==10){err.textContent='El WhatsApp debe tener 10 dígitos.';return}
+ if(v('menu').split('\n').filter(l=>l.trim()).length<1){err.textContent='Escribe al menos un platillo con su precio.';return}
+ if(!$('acepto').checked){err.textContent='Marca la casilla para aceptar las condiciones.';return}
+ err.textContent='';
+ const msg='Hola, quiero aparecer en VJ Conecta 🍅\n\nNegocio: '+v('nom')+'\nTipo: '+v('tipo')+'\nWhatsApp de pedidos: '+tel+'\nHorario: '+v('abre')+' a '+v('cierra')+'\nEnvío: $'+(v('envio')||'?')+'\nTiempo de entrega: '+(v('min')||'?')+' min\nColonias: '+(v('zonas')||'Todas')+(v('max')?'\nMáximo por hora: '+v('max'):'')+'\n\nMenú:\n'+v('menu')+'\n\nAcepto: primer mes gratis y después 7% de lo que venda por la página (máximo $25 por pedido).';
+ const box=$('listo');
+ box.innerHTML='<div class="ok"><b>¡Listo! Tus datos quedaron así:</b><pre>'+esc(msg)+'</pre>'+
+  (WA?'<a class="btn g" style="margin-top:10px" href="https://wa.me/'+esc(WA)+'?text='+encodeURIComponent(msg)+'">Abrir WhatsApp y mandar</a>':'')+
+  '<button class="btn r" type="button" id="copiar" style="margin-top:10px;width:100%">Copiar mis datos</button>'+
+  (WA?'':'<p class="hint">Cópialos y pégalos en el chat de VJ Conecta donde te mandaron esta página.</p>')+'</div>';
+ $('copiar').addEventListener('click',()=>{
+  const ok=()=>{$('copiar').textContent='Copiado ✓'};
+  if(navigator.clipboard)navigator.clipboard.writeText(msg).then(ok).catch(()=>{});
+ });
+ box.scrollIntoView({block:'start'});
+});
+}
+</script>
+</body>
+</html>

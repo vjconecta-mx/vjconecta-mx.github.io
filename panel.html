@@ -57,7 +57,13 @@ h2{font-size:18px;margin:24px 0 8px}
 <main class="wrap" id="app" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div></main>
 <script>
 {
-const q=new URLSearchParams(location.search),N=q.get('n')||'',K=q.get('k')||'';
+const q=new URLSearchParams(location.search),N=q.get('n')||'',K=q.get('k')||'',DEMO=q.get('demo')==='1';
+const EJEMPLO={ok:true,negocio:{id:'demo',n:'Tu negocio',estado:'abierto',o:'18:00',x:'23:30',t:30},
+ menu:[{n:'Orden de 5 tacos',p:110,ok:true},{n:'Quesadilla',p:45,ok:true},{n:'Birria (orden)',p:90,ok:false}],
+ hoy:[{code:'#VJ-0014',hora:'20:15',platillos:'2 x Orden de 5 tacos, 1 x Quesadilla',total:290,estado:'mandado',gratis:false},
+      {code:'#VJ-0013',hora:'19:50',platillos:'1 x Birria (orden)',total:115,estado:'entregado',gratis:true},
+      {code:'#VJ-0011',hora:'19:05',platillos:'3 x Quesadilla',total:160,estado:'entregado',gratis:false}],
+ semana:{pedidos:23,ventas:4100,comision:287,regalos:25},desde:'2026-12-20',porcentaje:7};
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>{n=Number(n);return '$'+n.toLocaleString('es-MX',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{})};
@@ -69,7 +75,7 @@ function render(){
  if(!D)return;
  document.getElementById('nom').textContent=D.negocio.n;
  const s=D.semana,pagar=Math.round((s.comision-s.regalos)*100)/100;
- app.innerHTML=(aviso?'<p class="err" role="alert">'+esc(aviso)+'</p>':'')+
+ app.innerHTML=(DEMO?'<p class="err" role="note"><b>Así se ve tu panel.</b> Es una demostración: puedes tocar todo, pero nada de esto es real.</p>':'')+(aviso?'<p class="err" role="alert">'+esc(aviso)+'</p>':'')+
  '<h2>¿Cómo estás ahorita?</h2><div class="seg" role="group" aria-label="Estado del negocio">'+
  [['abierto','Abierto'],['ocupado','Mucho trabajo'],['pausa','Pausar']].map(([e,t])=>'<button data-e="'+e+'" aria-pressed="'+(D.negocio.estado===e)+'">'+t+'</button>').join('')+
  '</div><p class="note">'+AYUDA[D.negocio.estado]+'</p>'+
@@ -86,6 +92,7 @@ function render(){
 }
 function fallo(t){app.innerHTML='<p class="err">'+esc(t)+'</p><button class="ghost" data-r="1">Intentar otra vez</button>'}
 function cargar(){
+ if(DEMO){if(!D){D=JSON.parse(JSON.stringify(EJEMPLO));render()}return}
  if(!N||!K){fallo('Este link está incompleto. Pídele tu link del panel a VJ Conecta.');return}
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
  fetch(API+'?api=panel&n='+encodeURIComponent(N)+'&k='+encodeURIComponent(K),{cache:'no-store',signal:ctl.signal})
@@ -93,6 +100,7 @@ function cargar(){
   .catch(()=>{clearTimeout(tm);if(D){aviso='No hay conexión. Lo que ves puede no estar al día.';render()}else fallo('No se pudo conectar. Revisa tu internet.')});
 }
 function mandar(o,deshacer){
+ if(DEMO)return Promise.resolve();
  return fetch(API,{method:'POST',body:JSON.stringify(Object.assign({n:N,k:K},o))}).then(r=>r.json())
   .then(r=>{if(!r.ok)throw new Error(r.error||'');aviso='';cargar()})
   .catch(e=>{deshacer();aviso=(e&&e.message)||'No se guardó. Revisa tu internet e intenta otra vez.';render()});
