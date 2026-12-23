@@ -66,6 +66,7 @@ main{padding:14px 0 120px}
 .ico img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .item .txt{flex:1;min-width:0}
 .ph{width:76px;height:76px;border-radius:14px;object-fit:cover;flex:none;background:var(--soft)}
+.em{display:grid;place-items:center;font-size:42px}
 .back{border:0;background:none;padding:0;min-height:44px;color:var(--mute)}
 .hero{display:flex;gap:14px;align-items:center;margin:0 0 14px}
 .closedmsg{background:var(--soft);padding:12px 14px;border-radius:14px;margin:0 0 6px;font-size:15px}
@@ -130,7 +131,16 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 {
 let B=[],WA_MARCA='',AVISO='',SERV=0;
 const COLS=['Tapacal','Las Cupias','José López Portillo','Primera Ampliación','Tierra y Libertad','Popular','Guadalupe','Manuel Gómez Morín','Víctor Godoy','José Vasconcelos','Margarita Maza de Juárez','Cañadas','Liberación','Del Valle','Centro','Otra colonia'];
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// Página de muestra (?demo=1): negocios inventados para enseñar cómo se ve. No lee la hoja, no guarda nada y no manda pedidos.
+const DEMO=new URLSearchParams(location.search).get('demo')==='1';
+const MUESTRA={ok:true,waMarca:'',aviso:'Página de muestra: estos negocios y precios son inventados.',servicio:7,negocios:[
+ {id:'sushi',n:'Sushi de ejemplo',c:'Sushi',o:'13:00',x:'22:30',env:25,t:35,est:'abierto',promo:'2 rollos empanizados por $199',m:[['Rollo empanizado',115,'🍤'],['Rollo California',105,'🍣'],['Rollo de res y tocino',125,'🥓'],['Arroz frito con camarón',95,'🍚'],['Té helado de 1 litro',35,'🧋']]},
+ {id:'pizza',n:'Pizzería de ejemplo',c:'Pizza',o:'14:00',x:'23:00',env:25,t:40,est:'abierto',promo:'Pizza grande de pepperoni a $149',m:[['Pizza grande de pepperoni',149,'🍕'],['Pizza grande hawaiana',165,'🍍'],['Pizza mexicana',175,'🌶️'],['Papas gajo',60,'🍟'],['Refresco de 2 litros',45,'🥤']]},
+ {id:'tacos',n:'Taquería de ejemplo',c:'Tacos',o:'18:00',x:'23:30',env:20,t:25,est:'ocupado',promo:'',m:[['Orden de 5 tacos de asada',110,'🌮'],['Quesadilla con carne',55,'🫓'],['Burrito de asada',75,'🌯'],['Agua de horchata',30,'🥛']]},
+ {id:'burger',n:'Hamburguesas de ejemplo',c:'Hamburguesas',o:'17:00',x:'23:00',env:25,t:30,est:'abierto',promo:'',m:[['Hamburguesa sencilla con papas',95,'🍔'],['Hamburguesa doble con tocino',135,'🥓'],['Hot dog especial',60,'🌭'],['Malteada de fresa',55,'🍓']]},
+ {id:'mariscos',n:'Mariscos de ejemplo',c:'Mariscos',o:'10:00',x:'18:00',env:30,t:35,est:'abierto',promo:'',m:[['Aguachile verde',160,'🦐'],['Tostada de ceviche',55,'🐟'],['Coctel de camarón',145,'🍤'],['Limonada mineral',40,'🍋']]},
+ {id:'pollo',n:'Pollo asado de ejemplo',c:'Pollo',o:'11:00',x:'19:00',env:20,t:30,est:'abierto',promo:'',m:[['Pollo entero con tortillas y salsa',190,'🍗'],['Medio pollo',105,'🍗'],['Ensalada de col',35,'🥗'],['Frijoles puercos',40,'🫘']]}]};
+const LS=DEMO?{get:(k,d)=>d,set(){},del(){}}:{get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let ID=LS.get('vj_id','');
 if(!/^[a-z0-9]{16}$/.test(ID)){ID=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');LS.set('vj_id',ID)}
 const cats=()=>['Todos',...new Set(B.map(b=>b.c))];
@@ -138,6 +148,7 @@ const ICO={
  Antojitos:'<rect x="10" y="16" width="36" height="22" rx="9" fill="#8fbf4a"/><path d="M14 27h28" stroke="#5e8f2a" stroke-width="2"/><rect x="16" y="20" width="24" height="14" rx="6" fill="#f2c14e"/>',
  Mariscos:'<path d="M12 30c4-10 16-14 26-8-2 2-2 6 0 8-10 6-22 2-26 0z" fill="#ff8a5b"/><path d="M38 22l8-5v18l-8-5z" fill="#e2603a"/><circle cx="19" cy="27" r="2" fill="#1d1412"/>',
  Pollo:'<circle cx="22" cy="24" r="12" fill="#c9762f"/><rect x="31" y="30" width="12" height="5" rx="2.5" transform="rotate(35 31 30)" fill="#f4e6d4"/><circle cx="44" cy="39" r="3.5" fill="#f4e6d4"/>',
+ Sushi:'<rect x="9" y="16" width="38" height="26" rx="12" fill="#23402f"/><ellipse cx="28" cy="27" rx="17" ry="11" fill="#fff"/><ellipse cx="28" cy="27" rx="8" ry="5" fill="#ff8a5b"/><circle cx="32" cy="27" r="2.6" fill="#8fbf4a"/>',
  Pizza:'<path d="M28 44L10 14c11-5 25-5 36 0z" fill="#f2c14e"/><path d="M10 14c11-5 25-5 36 0l-2 4c-10-4-22-4-32 0z" fill="#c9762f"/><circle cx="24" cy="22" r="3" fill="#d63a2f"/><circle cx="32" cy="27" r="3" fill="#d63a2f"/><circle cx="27" cy="34" r="2.6" fill="#d63a2f"/>',
  Hamburguesas:'<path d="M12 24c0-8 32-8 32 0z" fill="#e0a04a"/><rect x="11" y="26" width="34" height="5" rx="2.5" fill="#6b3b22"/><rect x="12" y="31" width="32" height="3" fill="#8fbf4a"/><rect x="12" y="34" width="32" height="7" rx="3.5" fill="#e0a04a"/>',
  Tacos:'<path d="M8 38c0-12 9-20 20-20s20 8 20 20z" fill="#f2c14e"/><path d="M13 36c1-8 7-13 15-13s14 5 15 13" fill="none" stroke="#8a4a24" stroke-width="5"/><path d="M15 31c3-1 5 1 8 0s5-2 8 0 6 1 9 0" fill="none" stroke="#5e9f3a" stroke-width="2.5"/>'
@@ -150,7 +161,7 @@ const money=n=>'$'+n.toLocaleString('es-MX');
 const normal=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const mins=h=>{const p=h.split(':').map(Number);return p[0]*60+p[1]};
 const h12=h=>{const p=h.split(':').map(Number);const s=p[0]<12?'am':'pm';const a=p[0]%12||12;return a+(p[1]?':'+String(p[1]).padStart(2,'0'):'')+' '+s};
-const isOpen=b=>{const d=new Date(),n=d.getHours()*60+d.getMinutes(),o=mins(b.o),x=mins(b.x);return x>o?(n>=o&&n<x):(n>=o||n<x)};
+const isOpen=b=>{if(DEMO)return true;const d=new Date(),n=d.getHours()*60+d.getMinutes(),o=mins(b.o),x=mins(b.x);return x>o?(n>=o&&n<x):(n>=o||n<x)};
 const biz=id=>B.find(b=>b.id===id);
 const fotoUrl=v=>!v?'':(/^https:\/\//i.test(v)?v:'fotos/'+encodeURIComponent(v));
 const icoB=b=>ico(b.c)+(b.f?'<img src="'+esc(fotoUrl(b.f))+'" alt="" loading="lazy" onerror="this.remove()">':'');
@@ -160,7 +171,7 @@ const RANGO={open:4,busy:3,full:2,pausa:1,closed:0},TXT={open:'Abierto',busy:'Mu
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const turno=id=>{let h=2166136261;for(const c of hoy()+id){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const entrega=(b,col)=>!b.z||!b.z.length||!col||b.z.some(z=>normal(z)===normal(col));
-const VERSION='9';
+const VERSION='10';
 let S={v:'load',cat:'Todos',q:'',quitar:false,nueva:false,b:null,cart:{},f:{nom:'',col:'',dir:'',ref:'',pago:'Efectivo',nota:''},last:null,err:''};
 const lines=()=>{const b=biz(S.b);return b?b.m.map((m,i)=>({n:m[0],p:m[1],q:S.cart[i]||0})).filter(x=>x.q):[]};
 const sub=()=>lines().reduce((s,x)=>s+x.p*x.q,0);
@@ -205,7 +216,7 @@ function menu(){
  (b.promo?'<p class="card" style="margin:0 0 8px"><b>🔥 Promo de hoy</b>'+esc(b.promo)+'</p>':'')+
  (b.z&&b.z.length?'<p class="note">Entrega en: '+esc(b.z.join(', '))+'.</p>':'')+
  (msg?'<p class="closedmsg">'+msg+'</p>':'')+
- b.m.map((m,i)=>{const q=S.cart[i]||0;return '<div class="item">'+(m[2]?'<img class="ph" src="'+esc(fotoUrl(m[2]))+'" alt="'+esc(m[0])+'" loading="lazy" onerror="this.remove()">':'')+'<span class="txt"><b>'+esc(m[0])+'</b><span class="meta">'+money(m[1])+'</span></span><span class="step"><button data-dec="'+i+'" aria-label="Quitar '+esc(m[0])+'" '+(q?'':'disabled')+'>−</button><span>'+q+'</span><button class="add" data-inc="'+i+'" aria-label="Agregar '+esc(m[0])+'" '+(op?'':'disabled')+'>+</button></span></div>'}).join('');
+ b.m.map((m,i)=>{const q=S.cart[i]||0;return '<div class="item">'+(DEMO?'<span class="ph em" aria-hidden="true">'+m[2]+'</span>':m[2]?'<img class="ph" src="'+esc(fotoUrl(m[2]))+'" alt="'+esc(m[0])+'" loading="lazy" onerror="this.remove()">':'')+'<span class="txt"><b>'+esc(m[0])+'</b><span class="meta">'+money(m[1])+'</span></span><span class="step"><button data-dec="'+i+'" aria-label="Quitar '+esc(m[0])+'" '+(q?'':'disabled')+'>−</button><span>'+q+'</span><button class="add" data-inc="'+i+'" aria-label="Agregar '+esc(m[0])+'" '+(op?'':'disabled')+'>+</button></span></div>'}).join('');
 }
 function zonaTxt(){const b=biz(S.b);return b&&!entrega(b,S.f.col)?b.n+' no entrega en '+S.f.col+'. Escoge otro negocio.':''}
 function cart(){
@@ -225,6 +236,7 @@ function cart(){
 }
 function done(){
  const o=S.last;
+ if(DEMO)return '<p class="note">Pedido de muestra</p><h2 style="margin:0 0 6px;font-size:26px">Así le llega al negocio por WhatsApp</h2><div class="bubble">'+esc(o.msg)+'</div><p class="note">Esto es una muestra: no se mandó ningún pedido.</p><a class="big" href="panel.html?demo=1">Ver el panel del negocio</a><button class="big ghost" data-go="list">Hacer otro pedido</button>';
  return '<p class="note">Tu código de pedido</p><div class="code">'+esc(o.code)+'</div>'+
  '<div class="warn" role="alert"><b>Tu pedido TODAVÍA NO le llega a '+esc(o.negocio)+'.</b><ol><li>Toca el botón verde de abajo.</li><li>En WhatsApp, toca <b>Enviar</b>.</li></ol></div>'+
  '<a class="big" href="'+esc(o.url)+'" data-wa="1">Mandar por WhatsApp</a>'+
@@ -254,6 +266,7 @@ function abrirLink(){if(!pedidoPorLink||S.v!=='list')return;const b=biz(pedidoPo
 function sincronizar(){const c=LS.get('vj_cola',[]);if(!c.length)return;post({accion:'sincronizar',d:ID,pedidos:c}).then(r=>{if(r&&r.ok)LS.set('vj_cola',LS.get('vj_cola',[]).filter(x=>!c.some(y=>y.code===x.code)))}).catch(()=>{})}
 function cargar(intento){
  intento=intento||0;
+ if(DEMO){if(S.v==='load'){aplicar(MUESTRA);S.v='list';abrirLink();render()}return}
  if(!API_OK){S.v='config';render();return}
  if(S.v==='load'){const c=LS.get('vj_datos',null);if(c&&Date.now()-c.t<7*864e5&&c.d){aplicar(c.d);S.v='list';abrirLink();render()}}
  const antes=S.b&&biz(S.b),menuAntes=antes?JSON.stringify(antes.m):'',habia=count();
@@ -338,6 +351,7 @@ document.addEventListener('submit',e=>{
  if(!f.nom.trim()||!f.col||!f.dir.trim()){err.textContent='Falta tu nombre, tu colonia o tu dirección.';return}
  if(f.ref.trim().length<3){err.textContent='Escribe una referencia para encontrar tu casa (por ejemplo: casa azul, junto a la tienda).';return}
  if(zonaTxt()){err.textContent=zonaTxt();return}
+ if(DEMO){const b=biz(S.b);S.last={msg:armar('#VJ-EJEMPLO',b,lines(),f),negocio:b.n};S.err='';S.v='done';render();scrollTo(0,0);return}
  btn.disabled=true;btn.textContent='Preparando tu pedido…';err.textContent='';
  const b=biz(S.b);
  const items=Object.keys(S.cart).map(i=>({i:+i,q:S.cart[i],n:b.m[i]&&b.m[i][0]})).filter(x=>x.q>0);
