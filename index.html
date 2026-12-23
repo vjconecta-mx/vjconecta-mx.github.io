@@ -39,20 +39,15 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 </head>
 <body>
 <style>
-.top{background:var(--red);color:#fff;padding-top:18px}
+.top{background:var(--red);color:#fff;padding:18px 0 4px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
 .top h1{font-size:clamp(32px,7vw,46px);line-height:1.05;margin:14px 0 6px;font-weight:800}
 .top p{margin:0 0 16px;max-width:52ch}
-.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.tabs span{flex:none;padding:10px 14px;border-radius:12px 12px 0 0;font-weight:500;font-size:15px;background:rgba(255,255,255,.16)}
-.tabs span.on{background:var(--bg);color:var(--ink)}
-.tabs small{font-size:12px;margin-left:5px;opacity:.85}
 </style>
 <header class="top"><div class="wrap">
 <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fff"/><circle cx="15" cy="17" r="9" fill="#d63a2f"/><path d="M15 5c-2.4 0-4.4 1.6-4.8 3.6 2-.5 3.7 0 4.8 1.3 1.1-1.3 2.8-1.8 4.8-1.3C19.4 6.6 17.4 5 15 5z" fill="#2f8f46"/><ellipse cx="12" cy="14.5" rx="2" ry="1.2" fill="#fff" opacity=".45"/></svg>VJ Conecta</div>
 <h1>¿Qué cenamos hoy?</h1>
 <p>Escoge, arma tu pedido y llega directo al WhatsApp del negocio.</p>
-<nav class="tabs" aria-label="Secciones"><span class="on">Comida</span><span>Avisos<small>pronto</small></span><span>Empleos<small>pronto</small></span><span>Cuartos<small>pronto</small></span><span>Oficios<small>pronto</small></span></nav>
 </div></header>
 
 <style>
@@ -165,7 +160,7 @@ const RANGO={open:4,busy:3,full:2,pausa:1,closed:0},TXT={open:'Abierto',busy:'Mu
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const turno=id=>{let h=2166136261;for(const c of hoy()+id){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const entrega=(b,col)=>!b.z||!b.z.length||!col||b.z.some(z=>normal(z)===normal(col));
-const VERSION='8';
+const VERSION='9';
 let S={v:'load',cat:'Todos',q:'',quitar:false,nueva:false,b:null,cart:{},f:{nom:'',col:'',dir:'',ref:'',pago:'Efectivo',nota:''},last:null,err:''};
 const lines=()=>{const b=biz(S.b);return b?b.m.map((m,i)=>({n:m[0],p:m[1],q:S.cart[i]||0})).filter(x=>x.q):[]};
 const sub=()=>lines().reduce((s,x)=>s+x.p*x.q,0);
@@ -253,11 +248,14 @@ let ultimaCarga=0;
 function aplicar(d){B=Array.isArray(d.negocios)?d.negocios:[];WA_MARCA=d.waMarca||'';AVISO=d.aviso||'';SERV=Number(d.servicio)||0}
 function post(o,ms,reintento){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms||25000);return fetch(API,{method:'POST',body:JSON.stringify(o),signal:ctl.signal}).then(r=>r.json()).finally(()=>clearTimeout(tm))
  .catch(x=>{if(!reintento&&x&&x.name==='TypeError'&&!ctl.signal.aborted)return new Promise(r=>setTimeout(r,1500)).then(()=>post(o,ms,true));throw x})}
+// Link directo al menú de un negocio: vjconecta-mx.github.io/?b=su-id
+let pedidoPorLink=new URLSearchParams(location.search).get('b')||'';
+function abrirLink(){if(!pedidoPorLink||S.v!=='list')return;const b=biz(pedidoPorLink);if(!b)return;pedidoPorLink='';S.b=b.id;S.cart={};S.v='menu'}
 function sincronizar(){const c=LS.get('vj_cola',[]);if(!c.length)return;post({accion:'sincronizar',d:ID,pedidos:c}).then(r=>{if(r&&r.ok)LS.set('vj_cola',LS.get('vj_cola',[]).filter(x=>!c.some(y=>y.code===x.code)))}).catch(()=>{})}
 function cargar(intento){
  intento=intento||0;
  if(!API_OK){S.v='config';render();return}
- if(S.v==='load'){const c=LS.get('vj_datos',null);if(c&&Date.now()-c.t<7*864e5&&c.d){aplicar(c.d);S.v='list';render()}}
+ if(S.v==='load'){const c=LS.get('vj_datos',null);if(c&&Date.now()-c.t<7*864e5&&c.d){aplicar(c.d);S.v='list';abrirLink();render()}}
  const antes=S.b&&biz(S.b),menuAntes=antes?JSON.stringify(antes.m):'',habia=count();
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
  fetch(API+'?api=datos&d='+ID,{cache:'no-store',signal:ctl.signal}).then(r=>{clearTimeout(tm);return r.json()}).then(d=>{
@@ -270,6 +268,7 @@ function cargar(intento){
    if(!b){S.b=null;S.cart={};cambio=true;if(S.v==='menu'||S.v==='cart')S.v='list'}
    else if(habia&&JSON.stringify(b.m)!==menuAntes){S.cart={};cambio=true;if(S.v==='cart')S.v='menu'}}
   if(S.v==='load'||S.v==='fail')S.v='list';
+  abrirLink();pedidoPorLink='';
   if(S.v==='list'||S.v==='menu'||cambio)render();
   sincronizar();
  }).catch(()=>{clearTimeout(tm);if(intento<1){setTimeout(()=>cargar(intento+1),2000);return}if(S.v==='load'){S.v='fail';render()}});

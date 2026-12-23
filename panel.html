@@ -70,6 +70,7 @@ const money=n=>{n=Number(n);return '$'+n.toLocaleString('es-MX',n%1?{minimumFrac
 const EST={mandado:'Nuevo',aceptado:'Aceptado',entregado:'Entregado',cancelado:'Cancelado',no_llego:'No llegó',sin_respuesta:'Sin respuesta'};
 const AYUDA={abierto:'Recibes pedidos como siempre.',ocupado:'Recibes pedidos, pero la página avisa que tardas 20 minutos más.',pausa:'La página no deja que te pidan hasta que vuelvas a abrir.'};
 let D=null,aviso='';
+const LINK=()=>'https://vjconecta-mx.github.io/'+(DEMO?'':'?b='+encodeURIComponent(D.negocio.id));
 function fecha(iso){const m=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return Number(iso.slice(8,10))+' '+m[Number(iso.slice(5,7))-1]}
 function render(){
  if(!D)return;
@@ -88,7 +89,9 @@ function render(){
  '<div class="num"><b>'+money(pagar)+'</b><span>'+(s.regalos?'a pagar, ya con −'+money(s.regalos)+' de envíos gratis':(D.servicio?'a pasarle a VJ Conecta':'a pagar esta semana'))+'</span></div></div>'+
  '<h2>Tu menú</h2><p class="note">Toca para marcar lo que se acabó. Se quita de la página al momento.</p>'+
  D.menu.map(m=>'<div class="dish"><span><b>'+esc(m.n)+'</b><br><span class="p">'+money(m.p)+'</span></span><button class="tog" data-m="'+esc(m.n)+'" aria-pressed="'+m.ok+'">'+(m.ok?'Hay':'Se acabó')+'</button></div>').join('')+
- '<button class="ghost" data-r="1">Actualizar</button><p class="note">Este link es solo tuyo, no lo compartas. Guárdalo en tu pantalla de inicio para abrirlo como app.</p>';
+ '<h2>Comparte tu menú</h2><p class="note">Este link abre directo tu menú. Ponlo en tu Facebook y en tus estados de WhatsApp.</p><p class="err" style="margin-top:8px;overflow-wrap:anywhere">'+esc(LINK())+'</p>'+
+ '<button class="ghost" data-l="1">Copiar link de mi menú</button><a class="ghost" style="display:flex;align-items:center;justify-content:center;color:inherit;text-decoration:none" target="_blank" rel="noopener" href="cartel.html'+(DEMO?'':'?b='+encodeURIComponent(D.negocio.id))+'">Imprimir cartel con código QR</a>'+
+ '<h2>Tu panel</h2><button class="ghost" style="margin-top:0" data-r="1">Actualizar</button><p class="note">El link de este panel es solo tuyo, no lo compartas. Guárdalo en tu pantalla de inicio para abrirlo como app.</p>';
 }
 function fallo(t){app.innerHTML='<p class="err">'+esc(t)+'</p><button class="ghost" data-r="1">Intentar otra vez</button>'}
 function cargar(){
@@ -109,12 +112,13 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  const d=t.dataset;
  if(d.r){cargar();return}
+ if(d.l){const ok=x=>{t.textContent=x?'Copiado ✓':'Mantén presionado el link de arriba para copiarlo'};if(navigator.clipboard)navigator.clipboard.writeText(LINK()).then(()=>ok(true),()=>ok(false));else ok(false);return}
  if(d.e&&D&&D.negocio.estado!==d.e){const antes=D.negocio.estado;D.negocio.estado=d.e;render();mandar({accion:'panel_estado',valor:d.e},()=>{D.negocio.estado=antes});return}
  if(d.m&&D){const m=D.menu.find(x=>x.n===d.m);if(!m)return;m.ok=!m.ok;render();mandar({accion:'panel_platillo',platillo:m.n,disponible:m.ok},()=>{m.ok=!m.ok});return}
  if(d.c&&D){if(!confirm('¿Seguro que el pedido '+d.c+' no se hizo? No cuenta para el pago de la semana.'))return;const p=D.hoy.find(x=>x.code===d.c),antes=p.estado;p.estado='cancelado';render();mandar({accion:'panel_cancelar',code:d.c},()=>{p.estado=antes})}
 });
 // Si subimos una versión nueva del panel, se recarga sola una vez.
-const VERSION='8';
+const VERSION='9';
 function revisarVersion(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||String(j.v)===VERSION)return;

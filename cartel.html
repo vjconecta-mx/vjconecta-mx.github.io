@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cartel con código QR · VJ Conecta</title>
+<meta name="theme-color" content="#d63a2f">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+@page{size:letter portrait;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#ece4e1;color:#1d1412;font:16px/1.4 system-ui,sans-serif}
+.barra{max-width:720px;margin:0 auto;padding:16px;text-align:center}
+.barra button{font:inherit;font-weight:700;min-height:52px;padding:0 24px;border:0;border-radius:14px;background:#1f8f4e;color:#fff;cursor:pointer}
+.barra p{margin:8px 0 0;font-size:14px}
+/* La hoja mide 8.5 x 11; en pantalla se achica con --u. */
+.hoja{--u:min(1in,11.4vw);width:calc(8.5*var(--u));height:calc(10.98*var(--u));margin:0 auto 24px;background:#d63a2f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(.6*var(--u));print-color-adjust:exact;-webkit-print-color-adjust:exact;overflow:hidden}
+.hoja h1{font-size:calc(.86*var(--u));line-height:1.02;margin:0;font-weight:800;letter-spacing:-.02em}
+.hoja .neg{font-size:calc(.5*var(--u));font-weight:700;line-height:1.1;margin:calc(.18*var(--u)) 0 0;overflow-wrap:anywhere}
+.qr{background:#fff;border-radius:calc(.3*var(--u));padding:calc(.2*var(--u));width:calc(4.7*var(--u));height:calc(4.7*var(--u))}
+.qr svg{display:block;width:100%;height:100%}
+.pasos{font-size:calc(.3*var(--u));font-weight:600;line-height:1.35;margin:0}
+.pie{display:flex;align-items:center;gap:calc(.14*var(--u));font-size:calc(.27*var(--u));font-weight:700}
+.pie svg{width:calc(.5*var(--u));height:calc(.5*var(--u))}
+@media print{body{background:none}.barra{display:none}.hoja{--u:1in;margin:0}}
+</style>
+</head>
+<body>
+<div class="barra"><button id="imp" hidden>Imprimir o guardar en PDF</button><p id="nota" role="status">Preparando tu cartel…</p></div>
+<div id="hoja"></div>
+<script src="qr.js"></script>
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbwp8xKYXdVRITMIrhGW-LKlS-r-BiwJNC_Vy4HhJR7lkGVAHrBAwY6zH7EtGTi9fsUMSA/exec';
+const BASE='https://vjconecta-mx.github.io/',id=new URLSearchParams(location.search).get('b')||'';
+const $=x=>document.getElementById(x);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function pintar(nombre){
+ const q=qrcode(0,'M');q.addData(BASE+(id?'?b='+encodeURIComponent(id):''));q.make();
+ $('hoja').innerHTML='<div class="hoja"><div><h1>Pide a domicilio aquí</h1>'+(nombre?'<p class="neg">'+esc(nombre)+'</p>':'<p class="neg">Comida de Villa Juárez</p>')+'</div>'+
+  '<div class="qr">'+q.createSvgTag({cellSize:4,margin:8,scalable:true})+'</div>'+
+  '<p class="pasos">1. Escanea con la cámara de tu celular.<br>2. Escoge lo que se te antoje.<br>3. Manda tu pedido por WhatsApp.</p>'+
+  '<div class="pie"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fff"/><circle cx="15" cy="17" r="9" fill="#d63a2f"/><path d="M15 5c-2.4 0-4.4 1.6-4.8 3.6 2-.5 3.7 0 4.8 1.3 1.1-1.3 2.8-1.8 4.8-1.3C19.4 6.6 17.4 5 15 5z" fill="#2f8f46"/></svg><span>VJ Conecta · vjconecta-mx.github.io</span></div></div>';
+ $('imp').hidden=false;$('nota').textContent='Hoja tamaño carta, a color. Antes de pegarlo, escanéalo con tu celular.';
+}
+$('imp').addEventListener('click',()=>print());
+if(!id)pintar('');
+else fetch(API+'?api=datos',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+ const b=(d.negocios||[]).find(x=>x.id===id);
+ if(b)pintar(b.n);else $('nota').textContent='Ese negocio no aparece en la página ahorita. Revisa que esté activo y que tenga menú.';
+}).catch(()=>{$('nota').textContent='No se pudo conectar. Revisa tu internet y vuelve a abrir esta página.'});
+}
+</script>
+</body>
+</html>
