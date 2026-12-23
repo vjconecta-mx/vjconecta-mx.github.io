@@ -133,7 +133,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 
 <script>
 {
-let B=[],WA_MARCA='',AVISO='',SELLOS=null;
+let B=[],WA_MARCA='',AVISO='',SERV=0;
 const COLS=['Tapacal','Las Cupias','José López Portillo','Primera Ampliación','Tierra y Libertad','Popular','Guadalupe','Manuel Gómez Morín','Víctor Godoy','José Vasconcelos','Margarita Maza de Juárez','Cañadas','Liberación','Del Valle','Centro','Otra colonia'];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let ID=LS.get('vj_id','');
@@ -165,28 +165,24 @@ const RANGO={open:4,busy:3,full:2,pausa:1,closed:0},TXT={open:'Abierto',busy:'Mu
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const turno=id=>{let h=2166136261;for(const c of hoy()+id){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const entrega=(b,col)=>!b.z||!b.z.length||!col||b.z.some(z=>normal(z)===normal(col));
-const VERSION='6';
+const VERSION='7';
 let S={v:'load',cat:'Todos',q:'',quitar:false,nueva:false,b:null,cart:{},f:{nom:'',col:'',dir:'',ref:'',pago:'Efectivo',nota:''},last:null,err:''};
 const lines=()=>{const b=biz(S.b);return b?b.m.map((m,i)=>({n:m[0],p:m[1],q:S.cart[i]||0})).filter(x=>x.q):[]};
 const sub=()=>lines().reduce((s,x)=>s+x.p*x.q,0);
 const count=()=>lines().reduce((s,x)=>s+x.q,0);
-const gratis=()=>!!(SELLOS&&SELLOS.gratis);
+const total=(s,b)=>s+b.env+SERV;
 
 function tarjetas(){
  let h='';
  const P=LS.get('vj_pend',null);
  if(P&&!P.bot&&Date.now()>P.ts+((P.t||30)+15)*60e3&&Date.now()<P.ts+24*3600e3)
   h+='<div class="card"><b>¿Te llegó tu pedido '+esc(P.code)+' de '+esc(P.n)+'?</b><span class="meta">Tu respuesta nos ayuda a cuidar el servicio.</span><div class="acts"><button class="si" data-conf="si">Sí, ya llegó</button><button data-conf="no">No llegó</button></div></div>';
- if(SELLOS&&SELLOS.cada){
-  h+=SELLOS.gratis?'<div class="card"><b>🎉 ¡Tu siguiente envío es gratis!</b><span class="meta">Se aplica solo en tu próximo pedido por la página.</span></div>'
-  :'<div class="card"><b>Tus sellos <span class="dots" aria-hidden="true">'+'●'.repeat(SELLOS.n)+'○'.repeat(SELLOS.cada-SELLOS.n)+'</span></b><span class="meta">Llevas '+SELLOS.n+' de '+SELLOS.cada+'. Al juntar '+SELLOS.cada+', tu siguiente envío es gratis.</span></div>';
- }
  const U=LS.get('vj_ultimo',null),ub=U&&biz(U.negocio);
  if(ub&&puede(ub)){
   const its=(U.items||[]).map(x=>({i:ub.m.findIndex(m=>m[0]===x.n),q:x.q})).filter(x=>x.i>-1&&x.q>0);
   if(its.length)h+=S.quitar
    ?'<div class="card" role="alertdialog" aria-labelledby="q-tit"><b id="q-tit">¿Seguro que quieres quitar tu último pedido de aquí?</b><span class="meta">Volverá a aparecer la próxima vez que pidas.</span><div class="acts"><button class="si" data-xs="si">Sí, quitar</button><button data-xs="no">No, dejarlo</button></div></div>'
-   :'<div class="card x"><button class="cerrar" data-x="1" aria-label="Quitar tu último pedido">×</button><b>Repetir tu último pedido</b><span class="meta">'+esc(its.map(x=>x.q+' × '+ub.m[x.i][0]).join(', '))+' de '+esc(ub.n)+'</span><div class="acts"><button class="si" data-repeat="1">Pedir lo mismo · '+money(its.reduce((s,x)=>s+ub.m[x.i][1]*x.q,0)+(gratis()?0:ub.env))+'</button></div></div>';
+   :'<div class="card x"><button class="cerrar" data-x="1" aria-label="Quitar tu último pedido">×</button><b>Repetir tu último pedido</b><span class="meta">'+esc(its.map(x=>x.q+' × '+ub.m[x.i][0]).join(', '))+' de '+esc(ub.n)+'</span><div class="acts"><button class="si" data-repeat="1">Pedir lo mismo · '+money(total(its.reduce((s,x)=>s+ub.m[x.i][1]*x.q,0),ub))+'</button></div></div>';
  }
  return h;
 }
@@ -210,7 +206,7 @@ function foot(){return '<p class="foot">¿Tienes un negocio y quieres aparecer a
 function menu(){
  const b=biz(S.b),st=estado(b),op=puede(b);
  const msg={closed:'Este negocio está cerrado ahorita, así que no recibe pedidos. Abre a las '+h12(b.o)+'.',pausa:'Este negocio no está recibiendo pedidos ahorita. Vuelve más tarde o escoge otro.',full:'Este negocio tiene muchos pedidos ahorita. Vuelve en unos minutos o escoge otro negocio.',busy:'Tiene mucho trabajo: tu pedido tarda unos '+b.t+' min.'}[st];
- return '<button class="back" data-go="list">← Todos los negocios</button><div class="hero"><span class="ico">'+icoB(b)+'</span><div><h2>'+esc(b.n)+'</h2><div class="meta"><span class="st '+st+'">'+TXT[st]+'</span> · '+h12(b.o)+' a '+h12(b.x)+' · Envío '+(gratis()?'gratis':money(b.env))+'</div></div></div>'+
+ return '<button class="back" data-go="list">← Todos los negocios</button><div class="hero"><span class="ico">'+icoB(b)+'</span><div><h2>'+esc(b.n)+'</h2><div class="meta"><span class="st '+st+'">'+TXT[st]+'</span> · '+h12(b.o)+' a '+h12(b.x)+' · Envío '+money(b.env)+(SERV?' · Servicio '+money(SERV):'')+'</div></div></div>'+
  (b.promo?'<p class="card" style="margin:0 0 8px"><b>🔥 Promo de hoy</b>'+esc(b.promo)+'</p>':'')+
  (b.z&&b.z.length?'<p class="note">Entrega en: '+esc(b.z.join(', '))+'.</p>':'')+
  (msg?'<p class="closedmsg">'+msg+'</p>':'')+
@@ -218,10 +214,10 @@ function menu(){
 }
 function zonaTxt(){const b=biz(S.b);return b&&!entrega(b,S.f.col)?b.n+' no entrega en '+S.f.col+'. Escoge otro negocio.':''}
 function cart(){
- const b=biz(S.b),f=S.f,ls=lines(),gr=gratis();
+ const b=biz(S.b),f=S.f,ls=lines();
  return '<button class="back" data-go="menu">← Seguir pidiendo</button><h2 style="margin:0 0 10px;font-size:26px">Tu pedido en '+esc(b.n)+'</h2><div class="sum">'+
  ls.map(x=>'<div class="row"><span>'+x.q+' × '+esc(x.n)+'</span><span>'+money(x.p*x.q)+'</span></div>').join('')+
- '<div class="row"><span>Envío</span><span>'+(gr?'<s>'+money(b.env)+'</s> Gratis 🎉':money(b.env))+'</span></div><div class="row tot"><span>Total</span><span>'+money(sub()+(gr?0:b.env))+'</span></div></div>'+
+ '<div class="row"><span>Envío</span><span>'+money(b.env)+'</span></div>'+(SERV?'<div class="row"><span>Servicio VJ Conecta</span><span>'+money(SERV)+'</span></div>':'')+'<div class="row tot"><span>Total</span><span>'+money(total(sub(),b))+'</span></div></div>'+
  '<form id="frm" novalidate><label for="f-nom">Tu nombre</label><input id="f-nom" autocomplete="given-name" value="'+esc(f.nom)+'">'+
  '<label for="f-col">Colonia</label><select id="f-col"><option value="">Escoge tu colonia</option>'+COLS.map(c=>'<option'+(f.col===c?' selected':'')+'>'+c+'</option>').join('')+'</select><p class="zona" id="zona" role="alert">'+esc(zonaTxt())+'</p>'+
  '<label for="f-dir">Calle y número</label><input id="f-dir" autocomplete="street-address" value="'+esc(f.dir)+'">'+
@@ -236,7 +232,6 @@ function done(){
  const o=S.last;
  return '<p class="note">Tu código de pedido</p><div class="code">'+esc(o.code)+'</div>'+
  '<div class="warn" role="alert"><b>Tu pedido TODAVÍA NO le llega a '+esc(o.negocio)+'.</b><ol><li>Toca el botón verde de abajo.</li><li>En WhatsApp, toca <b>Enviar</b>.</li></ol></div>'+
- (o.gratis?'<p class="card" style="margin:12px 0 0"><b>🎉 Este pedido va con envío gratis.</b>Lo paga VJ Conecta por tus sellos.</p>':'')+
  '<a class="big" href="'+esc(o.url)+'" data-wa="1">Mandar por WhatsApp</a>'+
  (o.offline?'<p class="note">Sin internet: tu pedido va directo al WhatsApp del negocio y lo anotamos cuando vuelvas a tener datos.</p>':o.viaBot?'<p class="note">Te avisamos por WhatsApp cuando el negocio lo acepte y cuánto tarda.</p>':o.t?'<p class="note">El negocio te contesta por WhatsApp para confirmar. Normalmente tarda unos '+esc(o.t)+' min; si tiene mucho trabajo, te avisa cuánto le falta.</p>':'')+
  '<div class="bubble">'+esc(o.msg)+'</div><button class="big ghost" data-go="list" style="margin-top:12px">Hacer otro pedido</button>';
@@ -255,7 +250,7 @@ function save(){LS.set('vj_cliente',{nom:S.f.nom,col:S.f.col,dir:S.f.dir,ref:S.f
 {const g=LS.get('vj_cliente',null);if(g)Object.keys(g).forEach(k=>{if(k in S.f&&typeof g[k]==='string')S.f[k]=g[k]})}
 const API_OK=/^https:\/\/script\.google(usercontent)?\.com\//.test(API);
 let ultimaCarga=0;
-function aplicar(d){B=Array.isArray(d.negocios)?d.negocios:[];WA_MARCA=d.waMarca||'';AVISO=d.aviso||'';SELLOS=d.sellos||null}
+function aplicar(d){B=Array.isArray(d.negocios)?d.negocios:[];WA_MARCA=d.waMarca||'';AVISO=d.aviso||'';SERV=Number(d.servicio)||0}
 function post(o,ms,reintento){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms||25000);return fetch(API,{method:'POST',body:JSON.stringify(o),signal:ctl.signal}).then(r=>r.json()).finally(()=>clearTimeout(tm))
  .catch(x=>{if(!reintento&&x&&x.name==='TypeError'&&!ctl.signal.aborted)return new Promise(r=>setTimeout(r,1500)).then(()=>post(o,ms,true));throw x})}
 function sincronizar(){const c=LS.get('vj_cola',[]);if(!c.length)return;post({accion:'sincronizar',d:ID,pedidos:c}).then(r=>{if(r&&r.ok)LS.set('vj_cola',LS.get('vj_cola',[]).filter(x=>!c.some(y=>y.code===x.code)))}).catch(()=>{})}
@@ -279,9 +274,9 @@ function cargar(intento){
   sincronizar();
  }).catch(()=>{clearTimeout(tm);if(intento<1){setTimeout(()=>cargar(intento+1),2000);return}if(S.v==='load'){S.v='fail';render()}});
 }
-function armar(code,b,ls,f,gr){
+function armar(code,b,ls,f){
  const s=ls.reduce((t,x)=>t+x.p*x.q,0);
- return 'Pedido '+code+' · VJ Conecta\nNegocio: '+b.n+'\n\n'+ls.map(x=>x.q+' × '+x.n+' · $'+x.p*x.q).join('\n')+'\nEnvío: '+(gr?'GRATIS (lo paga VJ Conecta)':'$'+b.env)+'\nTotal: $'+(s+(gr?0:b.env))+'\nPago: '+f.pago+'\n\nNombre: '+f.nom.trim()+'\nDirección: '+f.dir.trim()+', col. '+f.col+'\nReferencias: '+f.ref.trim()+(f.nota.trim()?'\nNotas: '+f.nota.trim():'');
+ return 'Pedido '+code+' · VJ Conecta\nNegocio: '+b.n+'\n\n'+ls.map(x=>x.q+' × '+x.n+' · $'+x.p*x.q).join('\n')+'\nEnvío: '+'$'+b.env+(SERV?'\nServicio VJ Conecta: $'+SERV:'')+'\nTotal: $'+total(s,b)+'\nPago: '+f.pago+'\n\nNombre: '+f.nom.trim()+'\nDirección: '+f.dir.trim()+', col. '+f.col+'\nReferencias: '+f.ref.trim()+(f.nota.trim()?'\nNotas: '+f.nota.trim():'');
 }
 function recordar(r,b){
  LS.set('vj_ultimo',{negocio:b.id,items:lines().map(x=>({n:x.n,q:x.q})),ts:Date.now()});
@@ -291,7 +286,7 @@ function sinInternet(){
  const b=biz(S.b),f=S.f;if(!b||!b.wa)return;
  const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
  const code='#VJ-L'+Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>abc[x%32]).join('');
- const ls=lines(),msg=armar(code,b,ls,f,false);
+ const ls=lines(),msg=armar(code,b,ls,f);
  LS.set('vj_cola',LS.get('vj_cola',[]).concat([{code,negocio:b.id,items:ls.map(x=>({n:x.n,q:x.q})),col:f.col,pago:f.pago,ts:Date.now(),mandado:false}]).slice(-10));
  S.last={code,msg,url:'https://wa.me/'+b.wa+'?text='+encodeURIComponent(msg),negocio:b.n,t:b.t,offline:true};
  recordar(S.last,b);S.err='';S.v='done';render();scrollTo(0,0);

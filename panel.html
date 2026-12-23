@@ -60,10 +60,10 @@ h2{font-size:18px;margin:24px 0 8px}
 const q=new URLSearchParams(location.search),N=q.get('n')||'',K=q.get('k')||'',DEMO=q.get('demo')==='1';
 const EJEMPLO={ok:true,negocio:{id:'demo',n:'Tu negocio',estado:'abierto',o:'18:00',x:'23:30',t:30},
  menu:[{n:'Orden de 5 tacos',p:110,ok:true},{n:'Quesadilla',p:45,ok:true},{n:'Birria (orden)',p:90,ok:false}],
- hoy:[{code:'#VJ-0014',hora:'20:15',platillos:'2 x Orden de 5 tacos, 1 x Quesadilla',total:290,estado:'mandado',gratis:false},
-      {code:'#VJ-0013',hora:'19:50',platillos:'1 x Birria (orden)',total:115,estado:'entregado',gratis:true},
-      {code:'#VJ-0011',hora:'19:05',platillos:'3 x Quesadilla',total:160,estado:'entregado',gratis:false}],
- semana:{pedidos:23,ventas:4100,comision:287,regalos:25},desde:'2026-12-20',porcentaje:7};
+ hoy:[{code:'#VJ-0014',hora:'20:15',platillos:'2 x Orden de 5 tacos, 1 x Quesadilla',total:297,estado:'mandado',gratis:false},
+      {code:'#VJ-0013',hora:'19:50',platillos:'1 x Birria (orden)',total:122,estado:'entregado',gratis:false},
+      {code:'#VJ-0011',hora:'19:05',platillos:'3 x Quesadilla',total:167,estado:'entregado',gratis:false}],
+ semana:{pedidos:23,ventas:4100,comision:0,servicio:161,regalos:0},desde:'2026-12-20',porcentaje:0,servicio:7};
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>{n=Number(n);return '$'+n.toLocaleString('es-MX',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{})};
@@ -74,7 +74,7 @@ function fecha(iso){const m=['ene','feb','mar','abr','may','jun','jul','ago','se
 function render(){
  if(!D)return;
  document.getElementById('nom').textContent=D.negocio.n;
- const s=D.semana,pagar=Math.round((s.comision-s.regalos)*100)/100;
+ const s=D.semana,pagar=Math.round((s.comision+(s.servicio||0)-s.regalos)*100)/100;
  app.innerHTML=(DEMO?'<p class="err" role="note"><b>Así se ve tu panel.</b> Es una demostración: puedes tocar todo, pero nada de esto es real.</p>':'')+(aviso?'<p class="err" role="alert">'+esc(aviso)+'</p>':'')+
  '<h2>¿Cómo estás ahorita?</h2><div class="seg" role="group" aria-label="Estado del negocio">'+
  [['abierto','Abierto'],['ocupado','Mucho trabajo'],['pausa','Pausar']].map(([e,t])=>'<button data-e="'+e+'" aria-pressed="'+(D.negocio.estado===e)+'">'+t+'</button>').join('')+
@@ -84,8 +84,8 @@ function render(){
  '<h2>Tus números desde el '+fecha(D.desde)+'</h2><div class="nums">'+
  '<div class="num"><b>'+s.pedidos+'</b><span>pedidos por VJ Conecta</span></div>'+
  '<div class="num"><b>'+money(s.ventas)+'</b><span>en ventas</span></div>'+
- '<div class="num"><b>'+money(s.comision)+'</b><span>comisión ('+D.porcentaje+'%)</span></div>'+
- '<div class="num"><b>'+money(pagar)+'</b><span>'+(s.regalos?'a pagar, ya con −'+money(s.regalos)+' de envíos gratis':'a pagar esta semana')+'</span></div></div>'+
+ (D.servicio?'<div class="num"><b>'+money(s.servicio)+'</b><span>servicio que pagó el cliente ('+money(D.servicio)+' por pedido)</span></div>':'<div class="num"><b>'+money(s.comision)+'</b><span>comisión ('+D.porcentaje+'%)</span></div>')+
+ '<div class="num"><b>'+money(pagar)+'</b><span>'+(s.regalos?'a pagar, ya con −'+money(s.regalos)+' de envíos gratis':(D.servicio?'a pasarle a VJ Conecta':'a pagar esta semana'))+'</span></div></div>'+
  '<h2>Tu menú</h2><p class="note">Toca para marcar lo que se acabó. Se quita de la página al momento.</p>'+
  D.menu.map(m=>'<div class="dish"><span><b>'+esc(m.n)+'</b><br><span class="p">'+money(m.p)+'</span></span><button class="tog" data-m="'+esc(m.n)+'" aria-pressed="'+m.ok+'">'+(m.ok?'Hay':'Se acabó')+'</button></div>').join('')+
  '<button class="ghost" data-r="1">Actualizar</button><p class="note">Este link es solo tuyo, no lo compartas. Guárdalo en tu pantalla de inicio para abrirlo como app.</p>';
@@ -111,10 +111,10 @@ document.addEventListener('click',e=>{
  if(d.r){cargar();return}
  if(d.e&&D&&D.negocio.estado!==d.e){const antes=D.negocio.estado;D.negocio.estado=d.e;render();mandar({accion:'panel_estado',valor:d.e},()=>{D.negocio.estado=antes});return}
  if(d.m&&D){const m=D.menu.find(x=>x.n===d.m);if(!m)return;m.ok=!m.ok;render();mandar({accion:'panel_platillo',platillo:m.n,disponible:m.ok},()=>{m.ok=!m.ok});return}
- if(d.c&&D){if(!confirm('¿Seguro que el pedido '+d.c+' no se hizo? Ya no te lo vamos a cobrar.'))return;const p=D.hoy.find(x=>x.code===d.c),antes=p.estado;p.estado='cancelado';render();mandar({accion:'panel_cancelar',code:d.c},()=>{p.estado=antes})}
+ if(d.c&&D){if(!confirm('¿Seguro que el pedido '+d.c+' no se hizo? No cuenta para el pago de la semana.'))return;const p=D.hoy.find(x=>x.code===d.c),antes=p.estado;p.estado='cancelado';render();mandar({accion:'panel_cancelar',code:d.c},()=>{p.estado=antes})}
 });
 // Si subimos una versión nueva del panel, se recarga sola una vez.
-const VERSION='6';
+const VERSION='7';
 function revisarVersion(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||String(j.v)===VERSION)return;
