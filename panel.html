@@ -1,127 +1,488 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
 <meta charset="utf-8">
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbwp8xKYXdVRITMIrhGW-LKlS-r-BiwJNC_Vy4HhJR7lkGVAHrBAwY6zH7EtGTi9fsUMSA/exec';
+// Pide los datos desde el primer instante, mientras termina de bajar la página.
+const q=new URLSearchParams(location.search),N=q.get('n')||'',K=q.get('k')||'',DEMO=q.get('demo')==='1';
+function pedir(){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+ return fetch(API+'?api=panel&n='+encodeURIComponent(N)+'&k='+encodeURIComponent(K),{cache:'no-store',signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(t));
+}
+let primera=!DEMO&&N&&K?pedir():null;
+if(primera)primera.catch(()=>{});
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Panel · VJ Conecta</title>
-<meta name="theme-color" content="#d63a2f">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Mi panel VJ">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
-:root{color-scheme:light dark;--red:#d63a2f;--wa:#1f8f4e;--bg:light-dark(#fff,#17110f);--card:light-dark(#fff,#221a17);--soft:light-dark(#fbf1ed,#2a201c);--ink:light-dark(#1d1412,#f6efe9);--mute:light-dark(#6b5c57,#b9aaa3);--line:light-dark(#eadfdb,#3a2e2a);--ok:light-dark(#1f7a37,#62d17f);--amb:light-dark(#9a5a00,#f0b45a);--yel:#ffc93c}
+/* Un solo sistema para todo el panel:
+   negro = fondo, amarillo = prendido o lo principal, rojo = alto, blanco = texto.
+   Lo que tiene borde o color se toca; lo demás solo se lee. */
+@font-face{font-family:Rubik;src:url(rubik-vj.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{
+ color-scheme:dark;
+ --negro:#000;--carta:#1b1917;--borde:#716b63;--raya:#38342f;--guia:#766f66;
+ --blanco:#fff;--gris:#cfc9c1;--amarillo:#ffc93c;--rojo:#d63a2f;
+ --u:16px;          /* la medida de todo: margen, aire de las tarjetas, separación y radio de esquina */
+ --grupo:36px;      /* entre un grupo y otro */
+ --pie:calc(76px + env(safe-area-inset-bottom,0px));
+}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.wrap{max-width:720px;margin:0 auto;padding:0 16px}
-header{background:var(--red);color:#fff;padding:16px 0 18px}
-.brand{font-weight:800;font-size:15px;opacity:.9}
-h1{font-size:28px;line-height:1.15;margin:4px 0 0}
-main{padding:16px 0 48px}
-h2{font-size:18px;margin:24px 0 8px}
-.note{font-size:14px;color:var(--mute);margin:6px 0 0}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.seg button{min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600;padding:6px}
-.seg button[aria-pressed=true]{color:#fff;border-color:transparent}
-.seg [data-e=abierto][aria-pressed=true]{background:var(--wa)}
-.seg [data-e=ocupado][aria-pressed=true]{background:#b86b00}
-.seg [data-e=pausa][aria-pressed=true]{background:var(--red)}
-.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.num{background:var(--soft);border-radius:14px;padding:12px 14px}
-.num b{display:block;font-size:24px;line-height:1.2}
-.num span{font-size:13px;color:var(--mute)}
-.ped{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px;background:var(--card)}
-.ped .top{display:flex;justify-content:space-between;gap:8px;font-weight:600}
-.ped p{margin:4px 0 0;font-size:15px}
-.chip{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap}
-.chip.entregado,.chip.aceptado{color:var(--ok)}.chip.cancelado,.chip.no_llego,.chip.sin_respuesta{color:var(--red)}.chip.mandado{color:var(--amb)}
-.link{border:0;background:none;color:var(--red);padding:8px 0 0;font-size:14px;text-decoration:underline}
-.dish{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.dish .p{color:var(--mute);font-size:14px}
-.tog{min-width:108px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
-.tog[aria-pressed=true]{background:var(--wa);border-color:var(--wa);color:#fff}
-.err{background:var(--soft);border-radius:14px;padding:14px;margin-top:16px}
-.ghost{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin-top:16px}
-.sk{height:80px;border-radius:14px;background:var(--soft);margin:0 0 8px}
+[hidden]{display:none!important}
+html{background:var(--negro);scrollbar-gutter:stable}
+@supports (-webkit-touch-callout:none){html{-webkit-text-size-adjust:100%}}
+body{margin:0;background:var(--negro);color:var(--blanco);font:400 1.125rem/1.45 Rubik,system-ui,-apple-system,Roboto,sans-serif;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;margin:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+::selection{background:var(--amarillo);color:#000}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--blanco);outline-offset:3px}
+.col{width:100%;max-width:520px;margin:0 auto;padding-left:max(var(--u),env(safe-area-inset-left,0px));padding-right:max(var(--u),env(safe-area-inset-right,0px))}
+.voz,body:not([data-t=pedidos]) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Portada: el logo con su caminito de focos */
+.marca{padding-top:calc(20px + env(safe-area-inset-top,0px));text-align:center}
+.logo{display:block;width:156px;height:156px;margin:0 auto 10px}
+.camino circle{transition:opacity .35s}
+.pausa .camino circle,.falla .camino circle{opacity:.2}
+.abriendo .camino circle,.actualizando .camino circle{animation:andar 1.6s linear infinite;animation-delay:calc(var(--i)*50ms - 1.6s)}
+@keyframes andar{0%{opacity:1}75%,100%{opacity:.16}}
+h1{font-size:1.875rem;line-height:1.15;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.nota{color:var(--gris);font-size:1rem;text-align:center;text-wrap:balance}
+.marca .nota{margin-top:6px}
+/* En las demás secciones: logo chico y directo al título */
+body:not([data-t=pedidos]) .logo{width:88px;height:88px;margin-bottom:0}
+body:not([data-t=pedidos]) .marca .nota{display:none}
+body:not([data-t=pedidos]) section>h2:first-child{margin-top:12px}
+.abriendo,.falla{min-height:100vh;min-height:100svh;display:grid;align-content:center;padding-bottom:24px}
+.falla main{padding-top:24px;padding-bottom:0}
+
+/* Secciones */
+main{padding-bottom:calc(var(--pie) + var(--grupo))}
+.con-aviso main{padding-bottom:calc(var(--pie) + 150px)}
+h2{font-size:1.5rem;line-height:1.2;font-weight:700;letter-spacing:-.01em;text-align:center;text-wrap:balance;margin:28px 0 var(--u)}
+h2:focus-visible{outline:none}
+section>h2+.nota:not(.carta){margin:-8px 0 var(--u)}
+.pila{display:grid;gap:var(--u)}
+section>.pila+:not(h2),section>.carta+:not(h2),section>.btn+:not(h2){margin-top:var(--u)}
+section>*+h2{margin-top:var(--grupo)}
+.carta{background:var(--carta);border-radius:var(--u);padding:var(--u)}
+
+/* Botón: uno solo para todo */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;padding:10px var(--u);border:2px solid var(--borde);border-radius:var(--u);background:var(--negro);font-weight:500;line-height:1.3;text-align:center;text-decoration:none;color:var(--blanco);transition:border-color .15s}
+.btn.si{background:var(--amarillo);border-color:var(--amarillo);color:#000}
+.btn.no{background:var(--rojo);border-color:var(--rojo)}
+.btn:active{transform:scale(.985)}
+.btn svg{width:22px;height:22px;flex:none}
+
+/* Selector: las opciones siempre a la vista y la elegida pintada */
+.elige{display:grid}
+.elige button{display:grid;align-content:center;justify-items:center;border:2px solid var(--borde);background:var(--negro);padding:0;transition:background-color .15s,border-color .15s,color .15s}
+.elige button[aria-pressed=true]{position:relative;z-index:1;background:var(--amarillo);border-color:var(--amarillo);color:#000}
+.elige button.alto[aria-pressed=true]{background:var(--rojo);border-color:var(--rojo);color:var(--blanco)}
+.elige button:focus-visible{z-index:2;outline-offset:-6px;outline-color:currentColor}
+.elige button:active{filter:brightness(.85)}
+#estado{grid-template-columns:repeat(3,1fr)}
+#estado button{min-height:72px;padding:6px 4px;font-weight:700;line-height:1.2}
+.elige button+button{margin-left:-2px}
+.elige button:first-child{border-radius:var(--u) 0 0 var(--u)}
+.elige button:last-child{border-radius:0 var(--u) var(--u) 0}
+section>#que{margin-top:10px}
+
+/* Renglón con caminito: une el nombre con su cantidad */
+.par{display:flex;align-items:baseline;align-items:last baseline;gap:6px}
+.par>:last-child{flex:none;white-space:nowrap}
+.par i{flex:1 1 0;min-width:30px;height:5px;margin-bottom:-1px;background-image:radial-gradient(circle,var(--guia) 1.6px,transparent 2.1px);background-size:10px 5px;background-position:center;background-repeat:space no-repeat}
+.par b{font-weight:700;font-feature-settings:"tnum"}
+
+/* Pedidos: la marca y las cantidades en una columna, los textos en otra */
+.ped{display:grid;grid-template-columns:minmax(1.9em,auto) minmax(0,1fr);column-gap:10px;row-gap:4px;align-items:baseline}
+.ped>svg{width:18px;height:18px;align-self:center}
+.cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px;font-weight:700}
+.cab span:last-child{flex:none}
+.ped>svg{margin-bottom:6px}
+.vivo>svg,.vivo .cab span:first-child{color:var(--amarillo)}
+.ped .q{white-space:nowrap;font-feature-settings:"tnum"}
+.ped .q b{font-weight:700}
+.ped .par,.ped .nota,.ped .btn{grid-column:1/-1}
+.ped .par{flex-wrap:wrap;margin-top:8px}
+.ped .par>:last-child{margin-left:auto}
+.vivo .par i,#numeros .par i{--guia:var(--amarillo)}
+.ped .par span{white-space:nowrap}
+.ped .par b{margin-left:.35em}
+.ped .nota{text-align:left}
+.ped .btn{min-height:50px;margin-top:10px;font-size:1rem;color:var(--gris)}
+.ped:not(.vivo){color:var(--gris)}
+.nulo .par b{text-decoration:line-through}
+
+/* Menú */
+.plato{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--raya)}
+.plato:first-child{padding-top:0;border-top:0}
+.plato:last-child{padding-bottom:0}
+.plato>p{flex:1;line-height:1.3}
+.plato>p b{display:block;font-weight:500}
+.plato>p span{font-size:1rem;color:var(--gris);font-feature-settings:"tnum"}
+.plato .elige{flex:none;grid-template-columns:64px 94px}
+.plato .elige button{height:50px;font-size:1rem;font-weight:500}
+.fuera>p b{color:var(--gris)}
+
+/* Números */
+.vendiste{text-align:center;text-wrap:balance}
+.vendiste b{display:block;font-size:3rem;font-size:min(4rem,calc((100vw - 5rem)/(var(--n)*.62)));line-height:1.15;font-weight:700}
+#numeros .par{margin-top:20px}
+#numeros .nota{text-align:left}
+#numeros .toca b{font-size:1.5rem}
+
+.link{text-align:center;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+
+/* Barra de abajo */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:2;background:var(--negro);border-top:1px solid var(--raya);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .col{display:grid;grid-template-columns:repeat(4,1fr);padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
+nav a{display:grid;justify-items:center;align-content:center;gap:4px;height:75px;color:var(--gris);font-size:.875rem;font-size:clamp(.5625rem,4.4vw,.9375rem);font-weight:500;line-height:1.2;text-decoration:none;border-radius:var(--u);touch-action:manipulation}
+nav a[aria-current]{color:var(--amarillo);font-weight:700}
+nav a:focus-visible{outline-offset:-5px}
+.icono{position:relative;display:block;width:28px;height:28px}
+.icono svg{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cuantos{position:absolute;left:18px;top:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:var(--u);background:var(--amarillo);color:#000;font-size:.875rem;font-weight:700;line-height:22px;text-align:center}
+
+/* Aviso sobre la barra: guardando, listo o error */
+.aviso{position:fixed;left:0;right:0;bottom:calc(var(--pie) + 12px);z-index:3;pointer-events:none}
+.aviso>div{pointer-events:auto;display:grid;gap:12px;padding:14px var(--u);border-radius:var(--u);background:var(--blanco);color:#000;font-weight:500;line-height:1.35;text-align:center;text-wrap:balance;white-space:pre-line;box-shadow:0 0 0 8px var(--negro)}
+.aviso .mal{background:var(--rojo);color:var(--blanco)}
+.aviso button{min-height:48px;border:2px solid currentColor;border-radius:var(--u);background:none;font-weight:700}
+.puntos{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}
+.btn .puntos{margin-left:0}
+.puntos i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:andar 1.2s linear infinite}
+.puntos i:nth-child(2){animation-delay:.2s}.puntos i:nth-child(3){animation-delay:.4s}
+
+/* Pregunta antes de cancelar un pedido */
+dialog{width:min(420px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 32px);margin:auto;padding:24px var(--u) var(--u);border:2px solid var(--borde);border-radius:var(--u);background:var(--carta);color:var(--blanco);text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.82)}
+dialog h2{margin:0 0 8px}
+dialog .nota{margin-bottom:20px}
+
+@media (hover:hover){.btn:not(.si):not(.no):hover{border-color:var(--blanco)}nav a:hover{color:var(--blanco)}nav a[aria-current]:hover{color:var(--amarillo)}}
+/* Pantallas bajitas: el logo cede espacio para que se vean los pedidos */
+@media (max-height:700px){.logo{width:136px;height:136px}}
+@media (max-height:480px){.logo{width:88px;height:88px;margin-bottom:6px}}
+@media (max-height:480px) and (min-width:480px){
+ :root{--pie:calc(57px + env(safe-area-inset-bottom,0px))}
+ nav a{display:flex;align-items:center;justify-content:center;gap:8px;height:56px}
+}
+/* Pantallas muy angostas o con mucho zoom */
+@media (max-width:374px){.plato .elige{grid-template-columns:58px 88px}}
+@media (max-width:339px){.plato{flex-wrap:wrap}.plato>p,.plato .elige{flex:1 1 100%}.plato .elige{grid-template-columns:1fr 1fr}}
+@media (max-width:299px){
+ #estado{grid-template-columns:1fr}#estado br{display:none}#estado button{min-height:52px}#estado button+button{margin:-2px 0 0}
+ #estado button:first-child{border-radius:var(--u) var(--u) 0 0}#estado button:last-child{border-radius:0 0 var(--u) var(--u)}
+ .par,.cab{flex-wrap:wrap}.par i{display:none}.par{justify-content:space-between}
+}
+@media (max-width:239px){.carta{padding:12px 10px}.par{font-size:1rem}}
+@media (prefers-contrast:more){:root{--borde:#fff;--gris:#fff}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
-<header><div class="wrap"><div class="brand">VJ Conecta · Panel de negocio</div><h1 id="nom">Tu negocio</h1></div></header>
-<main class="wrap" id="app" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div></main>
+<body class="abriendo" data-t="pedidos">
+<header class="marca col" id="marca">
+ <svg class="logo" viewBox="1 1 38 38" role="img" aria-label="VJ Conecta"><g class="camino" fill="#ffc93c"><circle cx="20" cy="2.4" r="0.85" style="--i:0"/><circle cx="23.43" cy="2.74" r="0.85" style="--i:1"/><circle cx="26.74" cy="3.74" r="0.85" style="--i:2"/><circle cx="29.78" cy="5.37" r="0.85" style="--i:3"/><circle cx="32.45" cy="7.55" r="0.85" style="--i:4"/><circle cx="34.63" cy="10.22" r="0.85" style="--i:5"/><circle cx="36.26" cy="13.26" r="0.85" style="--i:6"/><circle cx="37.26" cy="16.57" r="0.85" style="--i:7"/><circle cx="37.6" cy="20" r="0.85" style="--i:8"/><circle cx="37.26" cy="23.43" r="0.85" style="--i:9"/><circle cx="36.26" cy="26.74" r="0.85" style="--i:10"/><circle cx="34.63" cy="29.78" r="0.85" style="--i:11"/><circle cx="32.45" cy="32.45" r="0.85" style="--i:12"/><circle cx="29.78" cy="34.63" r="0.85" style="--i:13"/><circle cx="26.74" cy="36.26" r="0.85" style="--i:14"/><circle cx="23.43" cy="37.26" r="0.85" style="--i:15"/><circle cx="20" cy="37.6" r="0.85" style="--i:16"/><circle cx="16.57" cy="37.26" r="0.85" style="--i:17"/><circle cx="13.26" cy="36.26" r="0.85" style="--i:18"/><circle cx="10.22" cy="34.63" r="0.85" style="--i:19"/><circle cx="7.55" cy="32.45" r="0.85" style="--i:20"/><circle cx="5.37" cy="29.78" r="0.85" style="--i:21"/><circle cx="3.74" cy="26.74" r="0.85" style="--i:22"/><circle cx="2.74" cy="23.43" r="0.85" style="--i:23"/><circle cx="2.4" cy="20" r="0.85" style="--i:24"/><circle cx="2.74" cy="16.57" r="0.85" style="--i:25"/><circle cx="3.74" cy="13.26" r="0.85" style="--i:26"/><circle cx="5.37" cy="10.22" r="0.85" style="--i:27"/><circle cx="7.55" cy="7.55" r="0.85" style="--i:28"/><circle cx="10.22" cy="5.37" r="0.85" style="--i:29"/><circle cx="13.26" cy="3.74" r="0.85" style="--i:30"/><circle cx="16.57" cy="2.74" r="0.85" style="--i:31"/></g><circle cx="20" cy="20" r="14" fill="#fff"/><circle cx="20" cy="22" r="9" fill="#d63a2f"/><path d="M20 10c-2.4 0-4.4 1.6-4.8 3.6 2-.5 3.7 0 4.8 1.3 1.1-1.3 2.8-1.8 4.8-1.3-.4-2-2.4-3.6-4.8-3.6z" fill="#2f8f46"/><ellipse cx="17" cy="19.5" rx="2" ry="1.2" fill="#fff" opacity=".45"/></svg>
+ <h1 id="nom">VJ Conecta</h1>
+ <p class="nota" id="sub" role="status">Abriendo tu panel…</p>
+ <noscript><p class="nota">Este panel necesita JavaScript. Actívalo en tu navegador.</p></noscript>
+</header>
+
+<main class="col" id="app" hidden>
+ <section data-s="pedidos">
+  <h2 id="t-estado">¿Cómo estás ahorita?</h2>
+  <div class="elige" id="estado" role="group" aria-labelledby="t-estado"><button data-e="abierto">Abierto</button><button data-e="ocupado">Mucho <br>trabajo</button><button data-e="pausa" class="alto">En pausa</button></div>
+  <p class="nota" id="que"></p>
+  <h2 id="t-hoy">Pedidos de hoy</h2>
+  <div class="pila" id="hoy"></div>
+  <button class="btn" data-r="1" id="act">Actualizar</button>
+  <p class="nota" id="hora"></p>
+ </section>
+ <section data-s="menu" hidden>
+  <h2>Tu menú</h2>
+  <p class="nota">Lo que marques como “Se acabó” se quita de la página al momento.</p>
+  <div class="carta" id="menu"></div>
+ </section>
+ <section data-s="numeros" hidden>
+  <h2>Tus números</h2>
+  <p class="nota" id="desde"></p>
+  <div class="carta" id="numeros"></div>
+ </section>
+ <section data-s="compartir" hidden>
+  <h2>Comparte tu menú</h2>
+  <p class="nota">Este link abre directo tu menú. Ponlo en tu Facebook y en tus estados de WhatsApp.</p>
+  <p class="carta link" id="link"></p>
+  <button class="btn si" data-l="1" id="copiar">Copiar link de mi menú</button>
+  <a class="btn" id="cartel" target="_blank" rel="noopener" href="cartel.html">Imprimir cartel con código QR</a>
+  <h2>Tu panel</h2>
+  <p class="carta nota">El link de este panel es solo tuyo, no lo compartas. Guárdalo en tu pantalla de inicio para abrirlo como app.</p>
+ </section>
+</main>
+
+<main class="col" id="fallo" hidden><button class="btn si" data-r="1">Intentar otra vez</button></main>
+
+<nav id="nav" aria-label="Secciones del panel" hidden><div class="col">
+ <a href="#pedidos" aria-current="page"><span class="icono"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 4h14v20l-2.3-1.7-2.4 1.7-2.3-1.7-2.3 1.7-2.4-1.7L7 24z"/><path d="M11 10h6M11 15h6"/></svg><span class="cuantos" id="cuantos" hidden></span></span>Pedidos</a>
+ <a href="#menu"><span class="icono"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 4v20M5.5 4v5.5a3.5 3.5 0 0 0 7 0V4M20 24V4c-2.2 1-3.5 4-3.5 8v3H20"/></svg></span>Menú</a>
+ <a href="#numeros"><span class="icono"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10.5"/><path d="M17.3 10.6c-.6-1-1.8-1.6-3.3-1.6-1.9 0-3.3.9-3.3 2.4 0 3.3 6.7 1.7 6.7 5.1 0 1.5-1.4 2.5-3.4 2.5-1.6 0-2.9-.7-3.5-1.8M14 7v14"/></svg></span>Números</a>
+ <a href="#compartir"><span class="icono"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="7" cy="14" r="3.2"/><circle cx="20.5" cy="6.5" r="3.2"/><circle cx="20.5" cy="21.5" r="3.2"/><path d="M9.9 12.4l7.8-4.3M9.9 15.6l7.8 4.3"/></svg></span>Compartir</a>
+</div></nav>
+
+<div class="aviso col" id="aviso" role="status" aria-live="polite"></div>
+<p class="voz" id="voz" aria-live="polite"></p>
+
+<dialog id="pregunta" aria-labelledby="p-tit"><h2 id="p-tit"></h2><p class="nota">Queda como cancelado y no cuenta para el pago de la semana.</p><div class="pila"><button class="btn no" id="p-si">Sí, cancelar pedido</button><button class="btn" id="p-no">No, dejarlo</button></div></dialog>
+
 <script>
 {
-const q=new URLSearchParams(location.search),N=q.get('n')||'',K=q.get('k')||'',DEMO=q.get('demo')==='1';
 const EJEMPLO={ok:true,negocio:{id:'demo',n:'Tu negocio',estado:'abierto',o:'18:00',x:'23:30',t:30},
  menu:[{n:'Orden de 5 tacos',p:110,ok:true},{n:'Quesadilla',p:45,ok:true},{n:'Birria (orden)',p:90,ok:false}],
  hoy:[{code:'#VJ-0014',hora:'20:15',platillos:'2 x Orden de 5 tacos, 1 x Quesadilla',total:297,estado:'mandado',gratis:false},
       {code:'#VJ-0013',hora:'19:50',platillos:'1 x Birria (orden)',total:122,estado:'entregado',gratis:false},
       {code:'#VJ-0011',hora:'19:05',platillos:'3 x Quesadilla',total:167,estado:'entregado',gratis:false}],
- semana:{pedidos:23,ventas:4100,comision:0,servicio:161,regalos:0},desde:'2026-12-20',porcentaje:0,servicio:7};
-const app=document.getElementById('app');
+ semana:{pedidos:23,ventas:4100,comision:0,servicio:161,regalos:0},desde:(d=>{d.setDate(d.getDate()-d.getDay());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})(new Date()),porcentaje:0,servicio:7};
+
+/* ---------- Ayudas ---------- */
+const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>{n=Number(n);return '$'+n.toLocaleString('es-MX',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{})};
-const EST={mandado:'Nuevo',aceptado:'Aceptado',entregado:'Entregado',cancelado:'Cancelado',no_llego:'No llegó',sin_respuesta:'Sin respuesta'};
-const AYUDA={abierto:'Recibes pedidos como siempre.',ocupado:'Recibes pedidos, pero la página avisa que tardas 20 minutos más.',pausa:'La página no deja que te pidan hasta que vuelvas a abrir.'};
-let D=null,aviso='';
+const money=n=>{n=Number(n);if(!isFinite(n))return '—';return (n<0?'−$':'$')+Math.abs(n).toLocaleString('es-MX',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{})};
+// '20:15' → '8:15 pm'. Si llega en otro formato, se deja como viene.
+const h12=(h,conMin)=>{const t=String(h||'').trim(),p=/^(\d{1,2}):(\d\d)(:\d\d)?$/.exec(t);if(!p)return t;const H=p[1]%24;return (H%12||12)+(p[2]==='00'&&!conMin?'':':'+p[2])+'\u00a0'+(H<12?'am':'pm')};
+const hoyHora=d=>h12(d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),true);
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fecha=iso=>{const p=/^(\d{4})-(\d\d)-(\d\d)/.exec(iso||'');return p?DIAS[new Date(Date.UTC(p[1],p[2]-1,p[3])).getUTCDay()]+' '+Number(p[3])+' de '+MESES[p[2]-1]:''};
+// '2 x Orden de 5 tacos, 1 x Quesadilla' → un renglón por platillo, aunque el nombre lleve comas.
+const cosas=t=>String(t||'').split(/,\s*(?=\d+\s*[x×]\s)/).map(s=>{const m=/^(\d+)\s*[x×]\s*(.+)$/.exec(s.trim());return m?{q:m[1],n:m[2]}:{q:'',n:s.trim()}}).filter(x=>x.n);
 const LINK=()=>'https://vjconecta-mx.github.io/'+(DEMO?'':'?b='+encodeURIComponent(D.negocio.id));
-function fecha(iso){const m=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return Number(iso.slice(8,10))+' '+m[Number(iso.slice(5,7))-1]}
-function render(){
- if(!D)return;
- document.getElementById('nom').textContent=D.negocio.n;
- const s=D.semana,pagar=Math.round((s.comision+(s.servicio||0)-s.regalos)*100)/100;
- app.innerHTML=(DEMO?'<p class="err" role="note"><b>Así se ve tu panel.</b> Es una demostración: puedes tocar todo, pero nada de esto es real.</p>':'')+(aviso?'<p class="err" role="alert">'+esc(aviso)+'</p>':'')+
- '<h2>¿Cómo estás ahorita?</h2><div class="seg" role="group" aria-label="Estado del negocio">'+
- [['abierto','Abierto'],['ocupado','Mucho trabajo'],['pausa','Pausar']].map(([e,t])=>'<button data-e="'+e+'" aria-pressed="'+(D.negocio.estado===e)+'">'+t+'</button>').join('')+
- '</div><p class="note">'+AYUDA[D.negocio.estado]+'</p>'+
- '<h2>Pedidos de hoy</h2>'+(D.hoy.length?D.hoy.map(p=>'<div class="ped"><div class="top"><span>'+esc(p.code)+' · '+esc(p.hora)+'</span><span class="chip '+esc(p.estado)+'">'+(EST[p.estado]||esc(p.estado))+'</span></div><p>'+esc(p.platillos)+'</p><p class="note">Total '+money(p.total)+(p.gratis?' · envío gratis, lo paga VJ Conecta':'')+'</p>'+
-  (['mandado','aceptado'].includes(p.estado)?'<button class="link" data-c="'+esc(p.code)+'">Este pedido no se hizo</button>':'')+'</div>').join(''):'<p class="note">Todavía no hay pedidos hoy.</p>')+
- '<h2>Tus números desde el '+fecha(D.desde)+'</h2><div class="nums">'+
- '<div class="num"><b>'+s.pedidos+'</b><span>pedidos por VJ Conecta</span></div>'+
- '<div class="num"><b>'+money(s.ventas)+'</b><span>en ventas</span></div>'+
- (D.servicio?'<div class="num"><b>'+money(s.servicio)+'</b><span>servicio que pagó el cliente ('+money(D.servicio)+' por pedido)</span></div>':'<div class="num"><b>'+money(s.comision)+'</b><span>comisión ('+D.porcentaje+'%)</span></div>')+
- '<div class="num"><b>'+money(pagar)+'</b><span>'+(s.regalos?'a pagar, ya con −'+money(s.regalos)+' de envíos gratis':(D.servicio?'a pasarle a VJ Conecta':'a pagar esta semana'))+'</span></div></div>'+
- '<h2>Tu menú</h2><p class="note">Toca para marcar lo que se acabó. Se quita de la página al momento.</p>'+
- D.menu.map(m=>'<div class="dish"><span><b>'+esc(m.n)+'</b><br><span class="p">'+money(m.p)+'</span></span><button class="tog" data-m="'+esc(m.n)+'" aria-pressed="'+m.ok+'">'+(m.ok?'Hay':'Se acabó')+'</button></div>').join('')+
- '<h2>Comparte tu menú</h2><p class="note">Este link abre directo tu menú. Ponlo en tu Facebook y en tus estados de WhatsApp.</p><p class="err" style="margin-top:8px;overflow-wrap:anywhere">'+esc(LINK())+'</p>'+
- '<button class="ghost" data-l="1">Copiar link de mi menú</button><a class="ghost" style="display:flex;align-items:center;justify-content:center;color:inherit;text-decoration:none" target="_blank" rel="noopener" href="cartel.html'+(DEMO?'':'?b='+encodeURIComponent(D.negocio.id))+'">Imprimir cartel con código QR</a>'+
- '<h2>Tu panel</h2><button class="ghost" style="margin-top:0" data-r="1">Actualizar</button><p class="note">El link de este panel es solo tuyo, no lo compartas. Guárdalo en tu pantalla de inicio para abrirlo como app.</p>';
+
+const ICO={
+ foco:'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="10" r="7" fill="currentColor"/></svg>',
+ bien:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 10.5l5 5L18 4.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ mal:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 3.5l13 13M14.5 3.5l-13 13" fill="none" stroke="#d63a2f" stroke-width="3" stroke-linecap="round"/></svg>'};
+const PUNTOS='<span class="puntos" aria-hidden="true"><i></i><i></i><i></i></span>';
+const EST={mandado:['Nuevo','foco'],aceptado:['Aceptado','foco'],entregado:['Entregado','bien'],cancelado:['Cancelado','mal'],no_llego:['No llegó','mal'],sin_respuesta:['Sin respuesta','mal']};
+
+/* ---------- Pintar ---------- */
+let D=null,tab='pedidos';
+const visto=new WeakMap();
+const poner=(e,h)=>{if(visto.get(e)!==h){visto.set(e,h);e.innerHTML=h}};   // solo toca la pantalla si algo cambió
+const prender=(b,si)=>b.setAttribute('aria-pressed',si?'true':'false');
+
+function pintarEstado(){
+ const g=D.negocio;
+ $('estado').querySelectorAll('button').forEach(b=>prender(b,b.dataset.e===g.estado));
+ $('que').textContent={abierto:g.o&&g.x?'Recibes pedidos de '+h12(g.o)+' a '+h12(g.x)+'.':'Recibes pedidos como siempre.',
+  ocupado:'La página avisa que tardas 20 minutos más.',pausa:'Nadie te puede pedir hasta que abras.'}[g.estado];
+ document.body.classList.toggle('pausa',g.estado==='pausa');
 }
-function fallo(t){app.innerHTML='<p class="err">'+esc(t)+'</p><button class="ghost" data-r="1">Intentar otra vez</button>'}
+function pintarPedidos(){
+ $('t-hoy').textContent='Pedidos de hoy'+(D.hoy.length?': '+D.hoy.length:'');
+ poner($('hoy'),D.hoy.length?D.hoy.map(p=>{
+  const [t,ico]=EST[p.estado]||[String(p.estado||'').replace(/_/g,' '),'foco'],vivo=['mandado','aceptado'].includes(p.estado);
+  return '<article class="carta ped'+(vivo?' vivo':p.estado==='cancelado'?' nulo':'')+'" data-p="'+esc(p.code)+'" tabindex="-1">'+
+   ICO[ico]+'<p class="cab"><span>'+esc(t)+'</span><span>'+esc(h12(p.hora,true))+'</span></p>'+
+   cosas(p.platillos).map(x=>'<span class="q">'+(x.q?'<b>'+x.q+'</b> ×':'')+'</span><span>'+esc(x.n)+'</span>').join('')+
+   '<p class="par"><span>'+esc(p.code)+'</span><i></i><span>Total<b>'+money(p.total)+'</b></span></p>'+
+   (p.gratis?'<p class="nota">Envío gratis, lo paga VJ Conecta.</p>':'')+
+   (vivo?'<button class="btn" data-c="'+esc(p.code)+'">Este pedido no se hizo</button>':'')+'</article>'}).join('')
+  :'<p class="carta nota">Todavía no hay pedidos hoy.<br>Aquí aparecen en cuanto lleguen.</p>');
+}
+function pintarMenu(){
+ poner($('menu'),D.menu.length?D.menu.map((m,i)=>'<div class="plato" role="group" aria-label="'+esc(m.n)+'"><p><b>'+esc(m.n)+'</b><span>'+money(m.p)+'</span></p>'+
+  '<div class="elige"><button data-m="'+i+'" data-v="1">Hay</button><button class="alto" data-m="'+i+'">Se acabó</button></div></div>').join('')
+  :'<p class="nota">Tu menú todavía está vacío. Mándale tus platillos a VJ Conecta.</p>');
+ $('menu').querySelectorAll('.plato').forEach((f,i)=>{const [hay,no]=f.querySelectorAll('button'),ok=D.menu[i].ok;prender(hay,ok);prender(no,!ok);f.classList.toggle('fuera',!ok)});
+}
+function pintarNumeros(){
+ const s=D.semana,v=money(s.ventas),pagar=Math.round((s.comision+(s.servicio||0)-s.regalos)*100)/100,f=fecha(D.desde);
+ $('desde').textContent=f?'Desde el '+f:'Esta semana';
+ const par=(t,n,c)=>'<p class="par'+(c||'')+'"><span>'+t+'</span><i></i><b>'+money(n)+'</b></p>';
+ poner($('numeros'),'<p class="vendiste">Vendiste<b style="--n:'+v.length+'">'+v+'</b>en '+Number(s.pedidos||0).toLocaleString('es-MX')+(s.pedidos===1?' pedido':' pedidos')+' por VJ Conecta</p>'+
+  (D.servicio?par('Servicio cobrado',s.servicio)+'<p class="nota">'+money(D.servicio)+' por pedido. Lo pagó el cliente.</p>':par('Comisión ('+Number(D.porcentaje||0)+'%)',s.comision))+
+  par(D.servicio?'Le pasas a VJ Conecta':'A pagar esta semana',pagar,' toca')+(s.regalos?'<p class="nota">Ya con −'+money(s.regalos)+' de envíos gratis</p>':''));
+}
+function pintar(){
+ $('nom').textContent=D.negocio.n;
+ $('sub').textContent=DEMO?'Así se ve tu panel. Es una demostración: puedes tocar todo, pero nada de esto es real.':'Panel de VJ Conecta';
+ pintarEstado();pintarPedidos();pintarMenu();pintarNumeros();
+ $('link').textContent=LINK();
+ $('cartel').href='cartel.html'+(DEMO?'':'?b='+encodeURIComponent(D.negocio.id));
+ $('hora').innerHTML='Se actualiza solo cada minuto.<br>Última vez: '+hoyHora(new Date(ultima))+'.';
+ contarNuevos();
+}
+
+/* ---------- Aviso de abajo ---------- */
+let av=null,reloj=0,sinRed=false;
+function avisar(tipo,texto){                 // tipo: 'espera', 'listo', 'error' o nada para quitarlo
+ clearTimeout(reloj);av=tipo?{tipo,texto}:null;
+ if(tipo==='listo')reloj=setTimeout(()=>avisar(),2600);
+ const a=av||(sinRed?{tipo:'red',texto:'Sin conexión.\nLo que ves es de las '+hoyHora(new Date(ultima))+'.'}:null),c=$('aviso');
+ document.body.classList.toggle('con-aviso',!!a&&(a.tipo==='red'||a.tipo==='error'));
+ c.setAttribute('role',a&&a.tipo==='error'?'alert':'status');
+ poner(c,a?'<div class="'+(a.tipo==='error'?'mal':a.tipo)+'"><p>'+esc(a.texto)+(a.tipo==='espera'?PUNTOS:'')+'</p>'+(a.tipo==='error'?'<button data-ok="1">Entendido</button>':'')+'</div>':'');
+}
+
+/* ---------- Pedidos nuevos mientras estás en otra sección ---------- */
+let conocidos=null;
+function contarNuevos(){
+ const cs=D.hoy.map(p=>p.code);
+ if(!conocidos||tab==='pedidos')conocidos=new Set(cs);
+ const n=cs.filter(c=>!conocidos.has(c)).length,e=$('cuantos');
+ e.hidden=!n;e.textContent=n;
+ e.parentNode.parentNode.setAttribute('aria-label',n?'Pedidos, '+n+(n===1?' nuevo':' nuevos'):'Pedidos');
+}
+
+/* ---------- Secciones ---------- */
+const TABS=['pedidos','menu','numeros','compartir'];
+function ir(t){
+ if(!TABS.includes(t))t='pedidos';
+ const cambio=t!==tab;tab=t;document.body.dataset.t=t;
+ document.querySelectorAll('#app>section').forEach(s=>{s.hidden=s.dataset.s!==t;if(!s.hidden&&cambio){const h=s.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true})}});
+ $('nav').querySelectorAll('a').forEach(a=>a.hash==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(cambio)scrollTo(0,0);
+ if(D)contarNuevos();
+}
+$('nav').addEventListener('click',e=>{
+ const a=e.target.closest('a');if(!a)return;e.preventDefault();
+ const t=a.hash.slice(1);
+ if(t===tab){scrollTo({top:0,behavior:'smooth'});return}
+ // El botón "atrás" del celular regresa a Pedidos en vez de cerrar el panel.
+ try{
+  if(tab==='pedidos')history.pushState({vj:1},'','#'+t);
+  else if(t==='pedidos'&&history.state&&history.state.vj){history.back();return}
+  else history.replaceState(history.state,'','#'+t);
+ }catch(x){}
+ ir(t);
+});
+addEventListener('popstate',()=>ir(location.hash.slice(1)));
+
+/* ---------- Abrir ---------- */
+const T0=performance.now();
+let ultima=0;
+function entrar(){
+ const m=$('marca'),antes=m.getBoundingClientRect().top;
+ $('fallo').hidden=true;$('app').hidden=false;$('nav').hidden=false;
+ document.body.classList.remove('abriendo','falla');
+ ir(location.hash.slice(1));pintar();
+ // El logo sube de su lugar al centro hasta arriba.
+ const d=antes-m.getBoundingClientRect().top;
+ if(d>1&&tab==='pedidos'&&m.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  m.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+  $('app').animate([{opacity:0},{opacity:0,offset:.45},{opacity:1}],{duration:420});
+ }
+}
+// Pantalla de entrada y de falla: el mismo lugar para el logo, solo cambia el texto.
+function portada(clase,titulo,detalle,boton){
+ const b=document.body;b.dataset.t='pedidos';b.classList.remove('abriendo','falla','pausa');b.classList.add(clase);
+ $('app').hidden=$('nav').hidden=true;$('fallo').hidden=!boton;
+ $('nom').textContent=titulo;$('sub').textContent=detalle;
+}
+const fallo=(titulo,detalle,boton)=>{D=null;sinRed=false;avisar();portada('falla',titulo,detalle,boton)};
+
+/* ---------- Traer y guardar ---------- */
+let trayendo=false,repetir=false,aMano=false,pend=0,cambios=0;
+const ordenar=d=>{
+ d.negocio=d.negocio||{};if(!['abierto','ocupado','pausa'].includes(d.negocio.estado))d.negocio.estado='abierto';
+ d.menu=Array.isArray(d.menu)?d.menu:[];d.hoy=Array.isArray(d.hoy)?d.hoy:[];
+ d.semana=Object.assign({pedidos:0,ventas:0,comision:0,servicio:0,regalos:0},d.semana);return d};
+function finMano(texto){if(!aMano)return;aMano=false;const b=$('act');b.disabled=false;b.textContent='Actualizar';document.body.classList.remove('actualizando');if(texto)avisar('listo',texto)}
 function cargar(){
- if(DEMO){if(!D){D=JSON.parse(JSON.stringify(EJEMPLO));render()}return}
- if(!N||!K){fallo('Este link está incompleto. Pídele tu link del panel a VJ Conecta.');return}
- const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
- fetch(API+'?api=panel&n='+encodeURIComponent(N)+'&k='+encodeURIComponent(K),{cache:'no-store',signal:ctl.signal})
-  .then(r=>r.json()).then(d=>{clearTimeout(tm);if(!d.ok){fallo(d.error||'No se pudo abrir el panel.');return}D=d;aviso='';render()})
-  .catch(()=>{clearTimeout(tm);if(D){aviso='No hay conexión. Lo que ves puede no estar al día.';render()}else fallo('No se pudo conectar. Revisa tu internet.')});
+ if(DEMO){if(!D){D=ordenar(JSON.parse(JSON.stringify(EJEMPLO)));ultima=Date.now();setTimeout(entrar,Math.max(0,900-(performance.now()-T0)))}else{ultima=Date.now();pintar();finMano('Todo está al día.')}return}
+ if(!N||!K){fallo('Este link está incompleto','Pídele tu link del panel a VJ Conecta.');return}
+ if(trayendo)return;
+ trayendo=true;repetir=false;
+ const c0=cambios,datos=primera||pedir();primera=null;
+ const lento=D?0:setTimeout(()=>{$('sub').textContent='Sigue abriendo. Con poca señal tarda un poco más.'},5000);
+ datos.then(d=>{
+  if(!d||!d.ok){finMano();fallo('No se pudo abrir el panel',(d&&d.error)||'',true);return}
+  if(pend||c0!==cambios){repetir=true;return}      // cambiaste algo mientras llegaba: esta copia ya es vieja
+  const nuevo=!D;D=ordenar(d);ultima=Date.now();sinRed=false;
+  if(nuevo)entrar();else pintar();
+  if(!av)avisar();
+  finMano('Todo está al día.');
+ }).catch(()=>{
+  if(D){sinRed=true;finMano();if(!av||av.tipo!=='error')avisar()}
+  else fallo('No se pudo conectar','Revisa tu internet.',true);
+ }).then(()=>{clearTimeout(lento);trayendo=false;if(repetir&&!pend)cargar()});
 }
-function mandar(o,deshacer){
- if(DEMO)return Promise.resolve();
- return fetch(API,{method:'POST',body:JSON.stringify(Object.assign({n:N,k:K},o))}).then(r=>r.json())
-  .then(r=>{if(!r.ok)throw new Error(r.error||'');aviso='';cargar()})
-  .catch(e=>{deshacer();aviso=(e&&e.message)||'No se guardó. Revisa tu internet e intenta otra vez.';render()});
+function mandar(o,listo,deshacer){
+ cambios++;
+ if(DEMO){avisar('listo',listo);return}
+ pend++;avisar('espera','Guardando');
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
+ fetch(API,{method:'POST',body:JSON.stringify(Object.assign({n:N,k:K},o)),signal:ctl.signal}).then(r=>r.json())
+  .then(r=>{if(!r||!r.ok)throw {hoja:(r&&r.error)||''}})
+  .then(()=>{pend--;if(D&&!pend&&!(av&&av.tipo==='error'))avisar('listo',listo)},
+        e=>{pend--;deshacer();if(!D)return;pintar();avisar('error',(e&&e.hoja)||'No se guardó. Revisa tu internet e intenta otra vez.')})
+  .then(()=>{clearTimeout(tm);if(D&&!pend)cargar()});
 }
+
+/* ---------- Toques ---------- */
+function copiar(texto){
+ const viejo=()=>{const t=document.createElement('textarea');t.value=texto;t.readOnly=true;t.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,texto.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();return ok?Promise.resolve():Promise.reject()};
+ return navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(texto).catch(viejo):viejo();
+}
+let relojCopia=0;
+document.addEventListener('touchstart',()=>{},{passive:true});   // en iPhone, para que los botones respondan al tocarlos
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  const d=t.dataset;
- if(d.r){cargar();return}
- if(d.l){const ok=x=>{t.textContent=x?'Copiado ✓':'Mantén presionado el link de arriba para copiarlo'};if(navigator.clipboard)navigator.clipboard.writeText(LINK()).then(()=>ok(true),()=>ok(false));else ok(false);return}
- if(d.e&&D&&D.negocio.estado!==d.e){const antes=D.negocio.estado;D.negocio.estado=d.e;render();mandar({accion:'panel_estado',valor:d.e},()=>{D.negocio.estado=antes});return}
- if(d.m&&D){const m=D.menu.find(x=>x.n===d.m);if(!m)return;m.ok=!m.ok;render();mandar({accion:'panel_platillo',platillo:m.n,disponible:m.ok},()=>{m.ok=!m.ok});return}
- if(d.c&&D){if(!confirm('¿Seguro que el pedido '+d.c+' no se hizo? No cuenta para el pago de la semana.'))return;const p=D.hoy.find(x=>x.code===d.c),antes=p.estado;p.estado='cancelado';render();mandar({accion:'panel_cancelar',code:d.c},()=>{p.estado=antes})}
+ if(d.ok){avisar();return}
+ if(d.r){
+  if(!D){portada('abriendo','VJ Conecta','Abriendo tu panel…');cargar();return}
+  aMano=true;t.disabled=true;t.innerHTML='Actualizando'+PUNTOS;document.body.classList.add('actualizando');cargar();return;
+ }
+ if(d.l){
+  copiar(LINK()).then(()=>{t.innerHTML=ICO.bien+'Link copiado';$('voz').textContent='Link copiado';clearTimeout(relojCopia);relojCopia=setTimeout(()=>{t.textContent='Copiar link de mi menú';$('voz').textContent=''},2600)},
+   ()=>{try{getSelection().selectAllChildren($('link'))}catch(x){}avisar('error','Mantén presionado el link de arriba para copiarlo.')});
+  return;
+ }
+ if(!D)return;
+ if(d.e&&D.negocio.estado!==d.e){
+  const g=D.negocio,antes=g.estado;g.estado=d.e;pintarEstado();
+  mandar({accion:'panel_estado',valor:d.e},{abierto:'Listo, estás abierto.',ocupado:'Listo, la página avisa que tardas más.',pausa:'Listo, estás en pausa.'}[d.e],()=>{if(g.estado===d.e)g.estado=antes});
+  return;
+ }
+ if(d.m!=null){
+  const m=D.menu[d.m],ok=!!d.v;if(!m||!!m.ok===ok)return;
+  m.ok=ok;pintarMenu();
+  mandar({accion:'panel_platillo',platillo:m.n,disponible:ok},ok?'Listo, ya hay '+m.n+'.':'Listo, se quitó '+m.n+'.',()=>{if(m.ok===ok)m.ok=!ok});
+  return;
+ }
+ if(d.c)preguntar(d.c);
 });
-// Si subimos una versión nueva del panel, se recarga sola una vez.
-const VERSION='10';
+function preguntar(code){
+ const p=D.hoy.find(x=>x.code===code),w=$('pregunta');if(!p)return;
+ const hacer=()=>{
+  const antes=p.estado;p.estado='cancelado';pintarPedidos();
+  const c=document.querySelector('[data-p="'+CSS.escape(code)+'"]');if(c)c.focus({preventScroll:true});
+  mandar({accion:'panel_cancelar',code},'Listo, el pedido '+code+' no cuenta.',()=>{if(p.estado==='cancelado')p.estado=antes});
+ };
+ if(!w.showModal){if(confirm('¿Seguro que el pedido '+code+' no se hizo? No cuenta para el pago de la semana.'))hacer();return}
+ $('p-tit').textContent='¿Seguro que el pedido '+code+' no se hizo?';
+ $('p-si').onclick=()=>{w.close();hacer()};$('p-no').onclick=()=>w.close();
+ w.showModal();$('p-no').focus();          // la opción segura queda lista primero
+}
+$('pregunta').addEventListener('click',e=>{if(e.target===$('pregunta'))$('pregunta').close()});
+
+/* Si subimos una versión nueva del panel, se recarga sola una vez. */
+const VERSION='11';
 function revisarVersion(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||String(j.v)===VERSION)return;
+  if(pend||$('pregunta').open)return;              // no interrumpe si estás guardando algo
   let ya='';try{ya=localStorage.getItem('vj_recarga_panel')||''}catch(e){}
   if(ya===String(j.v))return;
   try{localStorage.setItem('vj_recarga_panel',String(j.v))}catch(e){}
