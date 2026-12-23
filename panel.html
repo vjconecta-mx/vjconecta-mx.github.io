@@ -478,7 +478,7 @@ function preguntar(code){
 $('pregunta').addEventListener('click',e=>{if(e.target===$('pregunta'))$('pregunta').close()});
 
 /* Si subimos una versión nueva del panel, se recarga sola una vez. */
-const VERSION='11';
+const VERSION='12';
 function revisarVersion(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||String(j.v)===VERSION)return;
