@@ -144,7 +144,8 @@ Referencias: casa azul, junto a la tienda</span></span></li>
   <form id="frm" novalidate>
    <label for="nom">Nombre del negocio</label><input id="nom" autocomplete="organization">
    <label for="tipo">Tipo de comida</label>
-   <select id="tipo"><option value="">Escoge</option><option>Tacos</option><option>Sushi</option><option>Mariscos</option><option>Pollo</option><option>Pizza</option><option>Hamburguesas</option><option>Antojitos</option><option>Comida</option></select>
+   <select id="tipo"><option value="">Escoge</option><option>Tacos</option><option>Sushi</option><option>Mariscos</option><option>Pollo</option><option>Pizza</option><option>Hamburguesas</option><option>Antojitos</option><option>Comida</option><option>Otro</option></select>
+   <div id="otro-caja" hidden><label for="otro">¿Qué vendes?</label><input id="otro" maxlength="60" placeholder="Ej. postres, desayunos, comida china"></div>
    <label for="wa">WhatsApp donde recibes pedidos</label><input id="wa" inputmode="tel" placeholder="10 dígitos" autocomplete="tel">
    <div class="dos"><div><label for="abre">Abres a las</label><input id="abre" type="time" value="18:00"></div><div><label for="cierra">Cierras a las</label><input id="cierra" type="time" value="23:00"></div></div>
    <div class="dos"><div><label for="envio">Costo de envío ($)</label><input id="envio" inputmode="numeric" placeholder="25"></div><div><label for="min">Tardas en entregar (min)</label><input id="min" inputmode="numeric" placeholder="30"></div></div>
@@ -166,16 +167,18 @@ let WA='';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 try{fetch(API+'?api=datos',{cache:'no-store'}).then(r=>r.json()).then(d=>{WA=(d&&d.waMarca)||''}).catch(()=>{})}catch(e){}
+$('tipo').addEventListener('change',()=>{const o=$('tipo').value==='Otro';$('otro-caja').hidden=!o;if(o)$('otro').focus()});
 $('frm').addEventListener('submit',e=>{
  e.preventDefault();
  const v=id=>$(id).value.trim(),err=$('err');
  const tel=v('wa').replace(/\D/g,'');
  if(!v('nom')||!v('tipo')){err.textContent='Falta el nombre del negocio o el tipo de comida.';return}
+ if(v('tipo')==='Otro'&&!v('otro')){err.textContent='Escribe qué vendes.';$('otro').focus();return}
  if(tel.length!==10){err.textContent='El WhatsApp debe tener 10 dígitos.';return}
  if(v('menu').split('\n').filter(l=>l.trim()).length<1){err.textContent='Escribe al menos un platillo con su precio.';return}
  if(!$('acepto').checked){err.textContent='Marca la casilla para aceptar las condiciones.';return}
  err.textContent='';
- const msg='Hola, quiero aparecer en VJ Conecta 🍅\n\nNegocio: '+v('nom')+'\nTipo: '+v('tipo')+'\nWhatsApp de pedidos: '+tel+'\nHorario: '+v('abre')+' a '+v('cierra')+'\nEnvío: $'+(v('envio')||'?')+'\nTiempo de entrega: '+(v('min')||'?')+' min\nColonias: '+(v('zonas')||'Todas')+(v('max')?'\nMáximo por hora: '+v('max'):'')+'\n\nMenú:\n'+v('menu')+'\n\nAcepto: cobro los $7 de servicio de cada pedido de la página y se los paso a VJ Conecta cada semana.';
+ const msg='Hola, quiero aparecer en VJ Conecta 🍅\n\nNegocio: '+v('nom')+'\nTipo: '+(v('tipo')==='Otro'?'Otro: '+v('otro'):v('tipo'))+'\nWhatsApp de pedidos: '+tel+'\nHorario: '+v('abre')+' a '+v('cierra')+'\nEnvío: $'+(v('envio')||'?')+'\nTiempo de entrega: '+(v('min')||'?')+' min\nColonias: '+(v('zonas')||'Todas')+(v('max')?'\nMáximo por hora: '+v('max'):'')+'\n\nMenú:\n'+v('menu')+'\n\nAcepto: cobro los $7 de servicio de cada pedido de la página y se los paso a VJ Conecta cada semana.';
  const box=$('listo');
  box.innerHTML='<div class="ok"><b>¡Listo! Tus datos quedaron así:</b><pre>'+esc(msg)+'</pre>'+
   (WA?'<a class="btn g" style="margin-top:10px" href="https://wa.me/'+esc(WA)+'?text='+encodeURIComponent(msg)+'">Abrir WhatsApp y mandar</a>':'')+
