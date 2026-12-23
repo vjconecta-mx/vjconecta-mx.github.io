@@ -34,7 +34,7 @@ li small{display:block;color:var(--mute)}
 <body>
 <header><b>VJ Conecta</b><h1>Prueba de conexión</h1></header>
 <main>
-<p>Ábrela con <b>datos</b> (el WiFi apagado) para saber si VJ Conecta funciona en tu compañía de celular.</p>
+<p>Abre esta página con <b>datos</b> (con el WiFi apagado) para saber si VJ Conecta funciona en tu compañía de celular.</p>
 <label for="cia">¿Qué compañía tienes?</label>
 <select id="cia"><option value="">Escoge</option><option>Telcel</option><option>AT&amp;T</option><option>Movistar</option><option>Bait</option><option>Otra</option></select>
 <button class="go" id="go">Probar ahora</button>
@@ -71,7 +71,7 @@ async function probar(){
  const todo=r.every(Boolean);
  const texto='Prueba VJ Conecta · '+cia+c+' · '+(todo?'TODO BIEN':'FALLÓ: '+Array.from(lista.querySelectorAll('li')).filter(li=>li.querySelector('.no')).map(li=>li.querySelector('span:last-child').firstChild.textContent).join(', '));
  fin.innerHTML='<div class="res">'+(todo?'✓ VJ Conecta funciona con '+esc(cia)+'.':'✗ Algo falló con '+esc(cia)+'. Manda este resultado.')+'</div>'+
-  (wa?'<a class="btn" href="https://wa.me/'+esc(wa)+'?text='+encodeURIComponent(texto)+'">Mandar resultado por WhatsApp</a>':'<p class="note">Toma captura de pantalla y mándasela a VJ Conecta.</p>');
+  (wa?'<a class="btn" href="https://wa.me/'+esc(wa)+'?text='+encodeURIComponent(texto)+'">Mandar resultado por WhatsApp</a>':'<p class="note">Toma una captura de pantalla y mándala a VJ Conecta.</p>');
 }
 document.getElementById('go').addEventListener('click',probar);
 }

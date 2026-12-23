@@ -68,7 +68,7 @@ const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>{n=Number(n);return '$'+n.toLocaleString('es-MX',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{})};
 const EST={mandado:'Nuevo',aceptado:'Aceptado',entregado:'Entregado',cancelado:'Cancelado',no_llego:'No llegó',sin_respuesta:'Sin respuesta'};
-const AYUDA={abierto:'Recibes pedidos normal.',ocupado:'Recibes pedidos, pero la página avisa que tardas 20 minutos más.',pausa:'La página no deja que te pidan hasta que vuelvas a abrir.'};
+const AYUDA={abierto:'Recibes pedidos como siempre.',ocupado:'Recibes pedidos, pero la página avisa que tardas 20 minutos más.',pausa:'La página no deja que te pidan hasta que vuelvas a abrir.'};
 let D=null,aviso='';
 function fecha(iso){const m=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return Number(iso.slice(8,10))+' '+m[Number(iso.slice(5,7))-1]}
 function render(){
@@ -114,7 +114,7 @@ document.addEventListener('click',e=>{
  if(d.c&&D){if(!confirm('¿Seguro que el pedido '+d.c+' no se hizo? No cuenta para el pago de la semana.'))return;const p=D.hoy.find(x=>x.code===d.c),antes=p.estado;p.estado='cancelado';render();mandar({accion:'panel_cancelar',code:d.c},()=>{p.estado=antes})}
 });
 // Si subimos una versión nueva del panel, se recarga sola una vez.
-const VERSION='7';
+const VERSION='8';
 function revisarVersion(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||String(j.v)===VERSION)return;

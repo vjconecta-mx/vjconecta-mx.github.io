@@ -8,7 +8,7 @@ const API = 'https://script.google.com/macros/s/AKfycbwp8xKYXdVRITMIrhGW-LKlS-r-
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VJ Conecta · Comida a domicilio en Villa Juárez</title>
-<meta name="description" content="Escoge, arma tu pedido y le llega directo al WhatsApp del negocio. Comida a domicilio en Villa Juárez.">
+<meta name="description" content="Escoge, arma tu pedido y llega directo al WhatsApp del negocio. Comida a domicilio en Villa Juárez.">
 <meta name="theme-color" content="#d63a2f">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -17,7 +17,7 @@ const API = 'https://script.google.com/macros/s/AKfycbwp8xKYXdVRITMIrhGW-LKlS-r-
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta property="og:title" content="VJ Conecta · ¿Qué cenamos hoy?">
-<meta property="og:description" content="Comida a domicilio en Villa Juárez. Escoge, arma tu pedido y le llega directo al WhatsApp del negocio.">
+<meta property="og:description" content="Comida a domicilio en Villa Juárez. Escoge, arma tu pedido y llega directo al WhatsApp del negocio.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://vjconecta-mx.github.io/">
 <meta property="og:image" content="https://vjconecta-mx.github.io/compartir.jpg">
@@ -51,7 +51,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 <header class="top"><div class="wrap">
 <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fff"/><circle cx="15" cy="17" r="9" fill="#d63a2f"/><path d="M15 5c-2.4 0-4.4 1.6-4.8 3.6 2-.5 3.7 0 4.8 1.3 1.1-1.3 2.8-1.8 4.8-1.3C19.4 6.6 17.4 5 15 5z" fill="#2f8f46"/><ellipse cx="12" cy="14.5" rx="2" ry="1.2" fill="#fff" opacity=".45"/></svg>VJ Conecta</div>
 <h1>¿Qué cenamos hoy?</h1>
-<p>Escoge, arma tu pedido y le llega directo al WhatsApp del negocio.</p>
+<p>Escoge, arma tu pedido y llega directo al WhatsApp del negocio.</p>
 <nav class="tabs" aria-label="Secciones"><span class="on">Comida</span><span>Avisos<small>pronto</small></span><span>Empleos<small>pronto</small></span><span>Cuartos<small>pronto</small></span><span>Oficios<small>pronto</small></span></nav>
 </div></header>
 
@@ -165,7 +165,7 @@ const RANGO={open:4,busy:3,full:2,pausa:1,closed:0},TXT={open:'Abierto',busy:'Mu
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const turno=id=>{let h=2166136261;for(const c of hoy()+id){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const entrega=(b,col)=>!b.z||!b.z.length||!col||b.z.some(z=>normal(z)===normal(col));
-const VERSION='7';
+const VERSION='8';
 let S={v:'load',cat:'Todos',q:'',quitar:false,nueva:false,b:null,cart:{},f:{nom:'',col:'',dir:'',ref:'',pago:'Efectivo',nota:''},last:null,err:''};
 const lines=()=>{const b=biz(S.b);return b?b.m.map((m,i)=>({n:m[0],p:m[1],q:S.cart[i]||0})).filter(x=>x.q):[]};
 const sub=()=>lines().reduce((s,x)=>s+x.p*x.q,0);
@@ -202,7 +202,7 @@ function list(){
  '<div class="chips" role="group" aria-label="Tipo de comida">'+cats().map(c=>'<button data-cat="'+esc(c)+'" aria-pressed="'+(S.cat===c)+'">'+esc(c)+'</button>').join('')+'</div>'+
  '<div id="res">'+resultados()+'</div>'+foot();
 }
-function foot(){return '<p class="foot">¿Tienes un negocio y quieres aparecer aquí? <a href="negocios.html">Mira cómo funciona</a>.<br>'+'VJ Conecta te conecta con el negocio; el negocio prepara y entrega tu pedido. <a href="aviso.html">Aviso de privacidad</a> · <span class="ver">Versión '+VERSION+'</span></p>'}
+function foot(){return '<p class="foot">¿Tienes un negocio y quieres aparecer aquí? <a href="negocios.html">Mira cómo funciona</a>.<br>'+(WA_MARCA?'¿Dudas? <a href="https://wa.me/'+esc(WA_MARCA)+'">Escríbenos por WhatsApp</a>.<br>':'')+'VJ Conecta te conecta con el negocio; el negocio prepara y entrega tu pedido. <a href="aviso.html">Aviso de privacidad</a> · <span class="ver">Versión '+VERSION+'</span></p>'}
 function menu(){
  const b=biz(S.b),st=estado(b),op=puede(b);
  const msg={closed:'Este negocio está cerrado ahorita, así que no recibe pedidos. Abre a las '+h12(b.o)+'.',pausa:'Este negocio no está recibiendo pedidos ahorita. Vuelve más tarde o escoge otro.',full:'Este negocio tiene muchos pedidos ahorita. Vuelve en unos minutos o escoge otro negocio.',busy:'Tiene mucho trabajo: tu pedido tarda unos '+b.t+' min.'}[st];
@@ -222,7 +222,7 @@ function cart(){
  '<label for="f-col">Colonia</label><select id="f-col"><option value="">Escoge tu colonia</option>'+COLS.map(c=>'<option'+(f.col===c?' selected':'')+'>'+c+'</option>').join('')+'</select><p class="zona" id="zona" role="alert">'+esc(zonaTxt())+'</p>'+
  '<label for="f-dir">Calle y número</label><input id="f-dir" autocomplete="street-address" value="'+esc(f.dir)+'">'+
  '<label for="f-ref">Referencias para encontrar tu casa</label><input id="f-ref" placeholder="Casa azul, junto a la tienda" value="'+esc(f.ref)+'">'+
- '<label>Cómo vas a pagar</label><div class="pay">'+['Efectivo','Transferencia'].map(p=>'<label><input type="radio" name="pago" id="f-p-'+p+'" value="'+p+'"'+(f.pago===p?' checked':'')+'>'+p+'</label>').join('')+'</div>'+
+ '<label>¿Cómo vas a pagar?</label><div class="pay">'+['Efectivo','Transferencia'].map(p=>'<label><input type="radio" name="pago" id="f-p-'+p+'" value="'+p+'"'+(f.pago===p?' checked':'')+'>'+p+'</label>').join('')+'</div>'+
  '<label for="f-nota">Notas para el negocio (opcional)</label><textarea id="f-nota" rows="2" placeholder="Sin cebolla, salsa aparte">'+esc(f.nota)+'</textarea>'+
  '<div class="hp" aria-hidden="true"><label for="f-web">No llenar</label><input id="f-web" name="web" tabindex="-1" autocomplete="off"></div>'+
  '<p class="err" id="err">'+esc(S.err)+'</p><button class="big" type="submit">Enviar pedido por WhatsApp</button>'+
