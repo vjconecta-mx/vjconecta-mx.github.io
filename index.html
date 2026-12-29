@@ -430,7 +430,17 @@ const puede=b=>['open','busy'].includes(estado(b));
 const RANGO={open:4,busy:3,full:2,pausa:1,closed:0};
 const siempre=b=>b.o===b.x;
 const precioDesde=b=>b.m.length?'Desde '+money(Math.min(...b.m.map(m=>m[1]))):'';
-const envio=b=>b.env?'Envío '+money(b.env):'Envío gratis';
+// El cliente ve envío y servicio en un solo renglón; el desglose va en el mensaje que le llega al negocio.
+const envio=b=>b.env?(SERV?'Envío y servicio '+money(b.env+SERV):'Envío '+money(b.env)):'Envío gratis'+(SERV?', servicio '+money(SERV):'');
+const parEnvio=b=>b.env?par(SERV?'Envío y servicio':'Envío',money(b.env+SERV)):esServ(b)?(SERV?par('Servicio Yocupo',money(SERV)):''):SERV?par('Servicio (envío gratis)',money(SERV)):par('Envío','Gratis');
+const pesos=n=>'$'+Math.round(n*100)/100;
+const lineaEnvio=(e,s,serv)=>e&&s?'\nEnvío y servicio: '+pesos(e+s)+' (envío '+pesos(e)+' + Yocupo '+pesos(s)+')':e?'\nEnvío: '+pesos(e):s?'\nServicio Yocupo: '+pesos(s)+(serv?'':' (envío gratis)'):serv?'':'\nEnvío: Gratis';
+// Mientras la hoja tenga el código anterior, su mensaje trae dos renglones: aquí se juntan. Con el código nuevo no hace nada.
+function juntarEnvio(r){
+ const m=String(r.msg||'').replace(/\nEnvío: \$([\d.]+)\nServicio [^:\n]+: \$([\d.]+)(?=\nTotal: )/,(x,e,s)=>lineaEnvio(+e,+s));
+ if(m!==r.msg&&r.url&&r.url.endsWith('?text='+encodeURIComponent(r.msg))){r.url=r.url.slice(0,r.url.indexOf('?text='))+'?text='+encodeURIComponent(m);r.msg=m}
+ return r;
+}
 const cuando=(b,st)=>({open:siempre(b)?'Abierto las 24 horas':'Abierto hasta '+las(b.x),busy:'Abierto, con mucho trabajo',full:'Lleno por ahora',pausa:'En pausa',closed:'Cerrado, abre a '+las(b.o)}[st]);
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const turno=id=>{let h=2166136261;for(const c of hoy()+id){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
@@ -447,7 +457,7 @@ function botones(){
  return {uno:[TODO,...gs],dos:t.length>1?t:[],g};
 }
 const enCat=b=>S.cat===TODO||b.c===S.cat||(GRUPOS.includes(S.cat)&&grupo(b.c)===S.cat);
-const VERSION='16';
+const VERSION='17';
 let S={v:'load',cat:TODO,q:'',quitar:false,nueva:false,b:null,cart:{},f:{nom:'',col:'',otra:'',dir:'',ref:'',pago:'Efectivo',con:'',nota:''},last:null,err:''};
 const lines=()=>{const b=biz(S.b);return b?b.m.map((m,i)=>({n:m[0],p:m[1],q:S.cart[i]||0})).filter(x=>x.q):[]};
 const sub=()=>lines().reduce((s,x)=>s+x.p*x.q,0);
@@ -600,7 +610,7 @@ const VER={
  },
  menu(){
   const b=biz(S.b),st=estado(b),fotos=DEMO||b.m.some(m=>m[2]);
-  cab(b.n,'<span class="st '+st+'">'+cuando(b,st)+'</span><span class="ren">'+(esServ(b)&&!b.env?(SERV?'Servicio de la página '+money(SERV):''):envio(b)+(SERV?' y servicio '+money(SERV):''))+(esServ(b)&&!b.env&&!SERV?'':'.')+(b.t?' Llega en unos '+esc(b.t)+'\u00a0min.':'')+'</span>'+(b.z&&b.z.length?'<span class="ren">'+(esServ(b)?'Va a ':'Entrega en ')+esc(b.z.join(', '))+'.</span>':''),'Volver a todos los negocios');
+  cab(b.n,'<span class="st '+st+'">'+cuando(b,st)+'</span><span class="ren">'+(esServ(b)&&!b.env?(SERV?'Servicio de la página '+money(SERV):''):envio(b))+(esServ(b)&&!b.env&&!SERV?'':'.')+(b.t?' Llega en unos '+esc(b.t)+'\u00a0min.':'')+'</span>'+(b.z&&b.z.length?'<span class="ren">'+(esServ(b)?'Va a ':'Entrega en ')+esc(b.z.join(', '))+'.</span>':''),'Volver a todos los negocios');
   poner($('m-foto'),b.f?'<img class="foto" src="'+esc(fotoUrl(b.f))+'" alt="" onerror="this.parentNode.remove()">':'');
   poner($('m-aviso'),{closed:'Ahorita no recibe pedidos. Vuelve cuando abra.',pausa:'Ahorita no recibe pedidos. Vuelve más tarde o escoge otro negocio.',full:'Tiene muchos pedidos ahorita. Vuelve en unos minutos o escoge otro negocio.'}[st]||(b.m.length?'':'Todavía no tiene nada publicado aquí. Escoge otro negocio.'));
   poner($('m-promo'),b.promo?'<h2>Promo de hoy</h2><p class="nota">'+esc(b.promo)+'</p>':'');
@@ -614,7 +624,7 @@ const VER={
   cab('Tu pedido',esc(b.n),'Volver al negocio');
   if(esServ(b)){$('t-donde').textContent='¿Dónde lo necesitas?';$('t-nota').textContent='¿Qué día y a qué hora te queda?';$('f-nota').placeholder='Mañana en la tarde. Gotea la llave del baño'}
   else $('f-nota').placeholder=grupo(b.c)==='Comida'?'Sin cebolla, salsa aparte':'Color, tamaño, para qué hora';
-  poner($('c-cuenta'),lines().map(x=>par(x.q+' × '+esc(x.n),money(x.p*x.q))).join('')+(esServ(b)&&!b.env?'':par('Envío',b.env?money(b.env):'Gratis'))+(SERV?par('Servicio Yocupo',money(SERV)):'')+par('Total',money(total(sub(),b)),' total')+'<button class="btn cambiar" data-atras="1">Agregar o quitar</button>');
+  poner($('c-cuenta'),lines().map(x=>par(x.q+' × '+esc(x.n),money(x.p*x.q))).join('')+parEnvio(b)+par('Total',money(total(sub(),b)),' total')+'<button class="btn cambiar" data-atras="1">Agregar o quitar</button>');
   if(!$('frm').dataset.listo){
    $('frm').dataset.listo='1';
    ['nom','col','otra','dir','ref','con','nota'].forEach(k=>{$('f-'+k).value=f[k]});
@@ -742,7 +752,7 @@ function cargar(intento){
 }
 function armar(code,b,ls,f){
  const s=ls.reduce((t,x)=>t+x.p*x.q,0);
- return 'Pedido '+code+' · Yocupo\nNegocio: '+b.n+'\n\n'+ls.map(x=>x.q+' × '+x.n+' · $'+Math.round(x.p*x.q*100)/100).join('\n')+(esServ(b)&&!b.env?'':'\nEnvío: '+(b.env?'$'+b.env:'Gratis'))+(SERV?'\nServicio Yocupo: $'+SERV:'')+'\nTotal: $'+total(s,b)+'\nPago: '+f.pago+'\n\nNombre: '+f.nom.trim()+'\nDirección: '+f.dir.trim()+', col. '+f.col+'\nReferencias: '+f.ref.trim()+(f.nota.trim()?'\nNotas: '+f.nota.trim():'');
+ return 'Pedido '+code+' · Yocupo\nNegocio: '+b.n+'\n\n'+ls.map(x=>x.q+' × '+x.n+' · $'+Math.round(x.p*x.q*100)/100).join('\n')+lineaEnvio(b.env,SERV,esServ(b))+'\nTotal: $'+total(s,b)+'\nPago: '+f.pago+'\n\nNombre: '+f.nom.trim()+'\nDirección: '+f.dir.trim()+', col. '+f.col+'\nReferencias: '+f.ref.trim()+(f.nota.trim()?'\nNotas: '+f.nota.trim():'');
 }
 function recordar(r,b,ls){
  LS.set('vj_ultimo',{negocio:b.id,items:ls.map(x=>({n:x.n,q:x.q})),ts:Date.now()});
@@ -845,7 +855,7 @@ document.addEventListener('submit',e=>{
  const web=($('f-web')||{}).value||'';
  enviando=true;const n=++intentoEnvio;render();
  post({negocio:S.b,items,cliente:f,d:ID,web})
-  .then(r=>{if(n!==intentoEnvio)return;enviando=false;if(!r||!r.ok)throw {srv:(r&&r.error)||''};S.last=r;recordar(r,b,ls);ir('done','mismo')})
+  .then(r=>{if(n!==intentoEnvio)return;enviando=false;if(!r||!r.ok)throw {srv:(r&&r.error)||''};S.last=juntarEnvio(r);recordar(r,b,ls);ir('done','mismo')})
   .catch(x=>{
    if(n!==intentoEnvio)return;
    enviando=false;
