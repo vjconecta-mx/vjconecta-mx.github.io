@@ -271,18 +271,19 @@ body[data-v=list] .barra{display:block}
 .antojo,.ver,.plato-foto{display:none}
 body[data-v=list] .marca{display:grid;grid-template-columns:minmax(0,1fr);padding-top:calc(92px + env(safe-area-inset-top,0px));padding-bottom:0;border-radius:0;background:#000}
 body[data-v=list] .marca>:is(.logo,.lugar){display:none}
-body[data-v=list] h1{margin:0;font-size:min(3.75rem,15vw);line-height:1;letter-spacing:-.035em}
+body[data-v=list] h1{margin:0;font-size:min(3.4rem,13.6vw);line-height:1;letter-spacing:-.035em}
 body[data-v=list] .marca .nota{margin-top:10px;color:#d0d0d0}
-body[data-v=list] .antojo{display:grid;grid-column:1/-1;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:6px;margin-top:26px;padding:12px;border-radius:999px;background:var(--hondo);container-type:inline-size;touch-action:pan-y}
+body[data-v=list] .antojo{display:grid;grid-column:1/-1;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:6px;margin-top:22px;padding:9px 10px;border-radius:999px;background:var(--hondo);container-type:inline-size;touch-action:pan-y}
 .antojo button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:2px solid #fff;border-radius:50%;background:none;transition:background-color .15s,color .15s}
 .antojo button:active{background:#fff;color:#000}
 .antojo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.antojo p{font-size:min(5.5rem,calc((100cqw - 132px)/var(--l,6)*1.72),11.5cqw);font-weight:700;line-height:1.05;letter-spacing:-.03em;text-align:center;white-space:nowrap}
-.antojo.solo{grid-template-columns:minmax(0,1fr)}.antojo.solo button{display:none}
-body[data-v=list] .plato-foto{display:block;grid-column:1/-1;position:relative;height:min(78vw,350px);margin:6px calc(-1*var(--u)) 0;overflow:hidden}
+.antojo p{font-size:min(5.5rem,calc((100cqw - 132px)/var(--l,6)*1.56),10.4cqw);font-weight:700;line-height:1.05;letter-spacing:-.03em;text-align:center;white-space:nowrap}
+body[data-v=list] .plato-foto{display:block;grid-column:1/-1;position:relative;height:min(70vw,315px);touch-action:pan-y;margin:6px calc(-1*var(--u)) 0;overflow:hidden}
 .plato-foto img{position:absolute;top:0;right:-9%;width:auto;height:100%;max-width:none}
-.plato-foto img.entra{animation:entra .45s cubic-bezier(.2,.8,.2,1) both}
-@keyframes entra{from{opacity:0;transform:translateX(48px)}}
+.plato-foto img{opacity:0;visibility:hidden;transform:translateX(calc(var(--d,1)*70%)) rotate(calc(var(--d,1)*14deg))}
+.plato-foto img.va{opacity:1;visibility:visible;transform:none;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .45s}
+.plato-foto img.sale{transform:translateX(calc(var(--d,1)*-70%)) rotate(calc(var(--d,1)*-14deg));transition:transform .7s cubic-bezier(.3,.6,.3,1),opacity .4s,visibility 0s .7s}
+.plato-foto img.lista{transition:none}
 .con-busca main{padding-top:8px}
 .con-busca #q{min-height:60px;border-radius:999px}
 #l-promos,#l-como,#res{scroll-margin-top:84px}
@@ -339,7 +340,6 @@ body[data-v=list] .plato-foto{display:block;grid-column:1/-1;position:relative;h
 @media (max-width:239px){.neg{grid-template-columns:minmax(0,1fr)}.neg .ico{display:none}.nueva{grid-template-columns:minmax(0,1fr)}body[data-v] .lugar{display:none}.par.total b{font-size:1.125rem}}
 @media (prefers-contrast:more){:root{--borde:#fff;--gris:#fff}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-body[data-v=list] .antojo.solo{grid-template-columns:minmax(0,1fr)}
 .como+h2,.como~h2{margin-top:56px}
 </style>
 </head>
@@ -447,7 +447,7 @@ function botones(){
  return {uno:[TODO,...gs],dos:t.length>1?t:[],g};
 }
 const enCat=b=>S.cat===TODO||b.c===S.cat||(GRUPOS.includes(S.cat)&&grupo(b.c)===S.cat);
-const VERSION='15';
+const VERSION='16';
 let S={v:'load',cat:TODO,q:'',quitar:false,nueva:false,b:null,cart:{},f:{nom:'',col:'',otra:'',dir:'',ref:'',pago:'Efectivo',con:'',nota:''},last:null,err:''};
 const lines=()=>{const b=biz(S.b);return b?b.m.map((m,i)=>({n:m[0],p:m[1],q:S.cart[i]||0})).filter(x=>x.q):[]};
 const sub=()=>lines().reduce((s,x)=>s+x.p*x.q,0);
@@ -473,19 +473,36 @@ function recuperar(id){
 }
 function limpiar(){S.cart={};S.f.nota='';S.f.con='';LS.del('vj_carrito')}
 
-/* ---------- El antojo de la portada: flechas o deslizar. Solo salen comidas que sí hay en la lista. ---------- */
+/* ---------- El antojo de la portada: rota solo; también con flechas o deslizando. ---------- */
 const FOTOS=[['Hamburguesas','hamburguesa'],['Sushi','sushi'],['Tacos','tacos']];
-let ant=0;
-const antojos=()=>{const l=FOTOS.filter(f=>B.some(b=>normal(b.c).startsWith(normal(f[0]).slice(0,5))));return l.length?l:FOTOS.slice(0,1)};
+let ant=0,espera=0;
+// mueve: 1 siguiente, -1 anterior, 0 sin movimiento. La foto vieja sale por un lado y la nueva entra por el otro.
 function pintarAntojo(mueve){
- const l=antojos();ant=(ant+l.length)%l.length;const [n,f]=l[ant],hay=B.some(b=>b.c===n);
- $('antojo').classList.toggle('solo',l.length<2);$('a-nom').style.setProperty('--l',n.length);
- $('a-nom').textContent=n;$('a-ver').textContent=hay?'Ver '+n.toLowerCase():'Ver negocios';$('a-ver').dataset.ir='res';$('a-ver').dataset.tipo=hay?n:'';
- poner($('a-foto'),'<img'+(mueve?' class="entra"':'')+' src="portada/'+f+'.webp" width="1000" height="1000" alt="">');
+ const caja=$('a-foto');
+ if(!caja.firstChild)caja.innerHTML=FOTOS.map((f,i)=>'<img src="portada/'+f[1]+'.webp" width="1000" height="1000" alt=""'+(i?' fetchpriority="low"':'')+'>').join('');
+ const im=[...caja.children],antes=im.findIndex(e=>e.classList.contains('va')),t=FOTOS.length;
+ ant=(ant+t)%t;const n=FOTOS[ant][0],hay=B.some(b=>b.c===n);
+ $('a-nom').style.setProperty('--l',n.length);$('a-nom').textContent=n;
+ $('a-ver').textContent=hay?'Ver '+n.toLowerCase():'Ver negocios';$('a-ver').dataset.ir='res';$('a-ver').dataset.tipo=hay?n:'';
+ if(antes===ant)return;
+ const e=im[ant];caja.style.setProperty('--d',mueve<0?-1:1);
+ im.forEach(x=>x.classList.remove('va','sale'));
+ if(mueve){e.classList.add('lista');void e.offsetWidth;e.classList.remove('lista');if(antes>-1)im[antes].classList.add('sale')}
+ e.classList.add('va');
 }
-{let x0=null;const a=$('marca');
- a.addEventListener('touchstart',e=>{x0=e.target.closest('#antojo,#a-foto')?e.touches[0].clientX:null},{passive:true});
- a.addEventListener('touchend',e=>{if(x0===null)return;const m=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(m)>45&&antojos().length>1){ant+=m<0?1:-1;pintarAntojo(true)}},{passive:true})}
+function girar(paso,aMano){
+ if(aMano)espera=Date.now()+8000;                     // si la persona escoge, se queda ahí un rato
+ $('a-nom').setAttribute('aria-live',aMano?'polite':'off');
+ ant+=paso;pintarAntojo(paso);
+}
+setInterval(()=>{
+ if(S.v!=='list'||document.visibilityState!=='visible'||Date.now()<espera||$('menu').open)return;
+ if($('antojo').querySelector(':focus-visible')||$('a-foto').getBoundingClientRect().bottom<80)return;
+ girar(1);
+},3800);
+{let x0=null,y0=0;const a=$('marca');
+ a.addEventListener('touchstart',e=>{const t=e.touches[0];x0=S.v==='list'?t.clientX:null;y0=t.clientY},{passive:true});
+ a.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],m=t.clientX-x0;x0=null;if(Math.abs(m)>30&&Math.abs(m)>Math.abs(t.clientY-y0))girar(m<0?1:-1,true)},{passive:true})}
 
 /* ---------- Pintar: solo toca la pantalla si algo cambió ---------- */
 const TITULO=document.title;
@@ -569,7 +586,7 @@ const VER={
  list(){
   cab('¿Qué ocupas?',SOLO_COMIDA?'Pide a los negocios de comida de aquí.':'Comida, productos y servicios locales.');
   if(S.cat!==TODO&&!B.some(enCat))S.cat=TODO;const bt=botones();
-  pintarAntojo(false);
+  pintarAntojo(0);
   poner($('l-aviso'),esc(AVISO));
   poner($('l-tarjetas'),B.length?tarjetas():'');
   $('l-busca').hidden=!B.length;if($('q').value!==S.q)$('q').value=S.q;
@@ -766,7 +783,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button,a');if(!t)return;
  const d=t.dataset;
  avisar('');
- if(d.ant){ant+=+d.ant;pintarAntojo(true);return}
+ if(d.ant){girar(+d.ant,true);return}
  if(d.ir){$('menu').open=false;if(d.tipo){S.cat=d.tipo;render()}let e=$(d.ir);if(!e||!e.innerHTML)e=$('res');e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
  if(d.cat){S.cat=d.cat;render();return}
  if(d.todos){S.q='';S.cat=TODO;render();return}

@@ -1,5 +1,5 @@
 // Yocupo: guarda la página en el celular para que abra aunque no haya datos.
-const CACHE = 'vj-v15';
+const CACHE = 'vj-v16';
 const BASE = ['./', 'index.html', 'aviso.html', 'manifest.json', 'rubik-vj.woff2', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'portada/hamburguesa.webp', 'portada/sushi.webp', 'portada/tacos.webp'];
 // Versiones viejas: sus páginas no se actualizan solas, así que al cambiar a esta se recargan una vez.
 const VIEJAS = ['vj-v1', 'vj-v2', 'vj-v3', 'vj-v4', 'vj-v5'];
