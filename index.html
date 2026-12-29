@@ -26,6 +26,7 @@ if(primera)primera.catch(()=>{});
 <meta name="description" content="Escoge, arma tu pedido y llega directo al WhatsApp del negocio. Comida a domicilio en Villa Juárez.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://vjconecta-mx.github.io/">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -207,6 +208,8 @@ textarea{min-height:92px;resize:vertical}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
 /* Último paso */
+.cambiar{margin-top:16px}
+.cambio{margin-top:8px}.cambio:empty{display:none}
 .pasos{display:grid;gap:10px;list-style:none;counter-reset:p}
 .pasos li{display:flex;align-items:baseline;gap:12px;counter-increment:p}
 .pasos li::before{content:counter(p);flex:none;width:1.1em;color:var(--amarillo);font-weight:700;font-size:1.5rem;line-height:1;text-align:center}
@@ -270,12 +273,12 @@ textarea{min-height:92px;resize:vertical}
 let B=[],WA_MARCA='',AVISO='',SERV=0;
 const COLS=['Tapacal','Las Cupias','José López Portillo','Primera Ampliación','Tierra y Libertad','Popular','Guadalupe','Manuel Gómez Morín','Víctor Godoy','José Vasconcelos','Margarita Maza de Juárez','Cañadas','Liberación','Del Valle','Centro','Otra colonia'];
 const MUESTRA={ok:true,waMarca:'',aviso:'Página de muestra: estos negocios y precios son inventados.',servicio:7,negocios:[
- {id:'sushi',n:'Sushi de ejemplo',c:'Sushi',o:'13:00',x:'22:30',env:25,t:35,est:'abierto',promo:'2 rollos empanizados por $199',m:[['Rollo empanizado',115,'🍤'],['Rollo California',105,'🍣'],['Rollo de res y tocino',125,'🥓'],['Arroz frito con camarón',95,'🍚'],['Té helado de 1 litro',35,'🧋']]},
+ {id:'sushi',n:'Sushi de ejemplo',c:'Sushi',o:'13:00',x:'22:30',env:25,t:35,est:'abierto',promo:'2 rollos empanizados por $199',m:[['Promo: 2 rollos empanizados',199,'🍱'],['Rollo empanizado',115,'🍤'],['Rollo California',105,'🍣'],['Rollo de res y tocino',125,'🥓'],['Arroz frito con camarón',95,'🍚'],['Té helado de 1 litro',35,'🧋']]},
  {id:'pizza',n:'Pizzería de ejemplo',c:'Pizza',o:'14:00',x:'23:00',env:25,t:40,est:'abierto',promo:'Pizza grande de pepperoni a $149',m:[['Pizza grande de pepperoni',149,'🍕'],['Pizza grande hawaiana',165,'🍍'],['Pizza mexicana',175,'🌶️'],['Papas gajo',60,'🍟'],['Refresco de 2 litros',45,'🥤']]},
  {id:'tacos',n:'Taquería de ejemplo',c:'Tacos',o:'18:00',x:'23:30',env:20,t:25,est:'ocupado',promo:'',m:[['Orden de 5 tacos de asada',110,'🌮'],['Quesadilla con carne',55,'🫓'],['Burrito de asada',75,'🌯'],['Agua de horchata',30,'🥛']]},
  {id:'burger',n:'Hamburguesas de ejemplo',c:'Hamburguesas',o:'17:00',x:'23:00',env:25,t:30,est:'abierto',promo:'',m:[['Hamburguesa sencilla con papas',95,'🍔'],['Hamburguesa doble con tocino',135,'🥓'],['Hot dog especial',60,'🌭'],['Malteada de fresa',55,'🍓']]},
- {id:'mariscos',n:'Mariscos de ejemplo',c:'Mariscos',o:'10:00',x:'18:00',env:30,t:35,est:'abierto',promo:'',m:[['Aguachile verde',160,'🦐'],['Tostada de ceviche',55,'🐟'],['Coctel de camarón',145,'🍤'],['Limonada mineral',40,'🍋']]},
- {id:'pollo',n:'Pollo asado de ejemplo',c:'Pollo',o:'11:00',x:'19:00',env:20,t:30,est:'abierto',promo:'',m:[['Pollo entero con tortillas y salsa',190,'🍗'],['Medio pollo',105,'🍗'],['Ensalada de col',35,'🥗'],['Frijoles puercos',40,'🫘']]}]};
+ {id:'mariscos',n:'Mariscos de ejemplo',c:'Mariscos',o:'10:00',x:'22:00',env:30,t:35,est:'abierto',promo:'',m:[['Aguachile verde',160,'🦐'],['Tostada de ceviche',55,'🐟'],['Coctel de camarón',145,'🍤'],['Limonada mineral',40,'🍋']]},
+ {id:'pollo',n:'Pollo asado de ejemplo',c:'Pollo',o:'11:00',x:'22:00',env:20,t:30,est:'abierto',promo:'',m:[['Pollo entero con tortillas y salsa',190,'🍗'],['Medio pollo',105,'🍗'],['Ensalada de col',35,'🥗'],['Frijoles puercos',40,'🫘']]}]};
 const ICO={
  Antojitos:'<rect x="10" y="16" width="36" height="22" rx="9" fill="#8fbf4a"/><path d="M14 27h28" stroke="#5e8f2a" stroke-width="2"/><rect x="16" y="20" width="24" height="14" rx="6" fill="#f2c14e"/>',
  Mariscos:'<path d="M12 30c4-10 16-14 26-8-2 2-2 6 0 8-10 6-22 2-26 0z" fill="#ff8a5b"/><path d="M38 22l8-5v18l-8-5z" fill="#e2603a"/><circle cx="19" cy="27" r="2" fill="#1d1412"/>',
@@ -300,7 +303,9 @@ const normal=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u
 const mins=h=>{const p=h.split(':').map(Number);return p[0]*60+p[1]};
 const h12=h=>{const p=h.split(':').map(Number);const s=p[0]<12?'am':'pm';const a=p[0]%12||12;return a+(p[1]?':'+String(p[1]).padStart(2,'0'):'')+'\u00a0'+s};
 const las=h=>{const t=h12(h);return (/^1[:\u00a0]/.test(t)?'la ':'las ')+t};
-const isOpen=b=>{if(DEMO)return true;const d=new Date(),n=d.getHours()*60+d.getMinutes(),o=mins(b.o),x=mins(b.x);return x>o?(n>=o&&n<x):(n>=o||n<x)};
+// La hora de Villa Juárez (UTC-7 todo el año), aunque el celular traiga otra zona o el horario de verano viejo.
+const minVilla=()=>{const d=new Date(Date.now()-7*3600e3);return d.getUTCHours()*60+d.getUTCMinutes()};
+const isOpen=b=>{if(DEMO)return true;const n=minVilla(),o=mins(b.o),x=mins(b.x);return x>o?(n>=o&&n<x):(n>=o||n<x)};
 const biz=id=>B.find(b=>b.id===id);
 const fotoUrl=v=>!v?'':(/^https:\/\//i.test(v)?v:'fotos/'+encodeURIComponent(v));
 const icoB=b=>ico(b.c)+(b.f?'<img src="'+esc(fotoUrl(b.f))+'" alt="" loading="lazy" onerror="this.remove()">':'');
@@ -313,19 +318,40 @@ const cuando=(b,st)=>({open:siempre(b)?'Abierto las 24 horas':'Abierto hasta '+l
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const turno=id=>{let h=2166136261;for(const c of hoy()+id){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const entrega=(b,col)=>!b.z||!b.z.length||!col||b.z.some(z=>normal(z)===normal(col));
+const saludo=()=>{const h=minVilla()/60;return h>=5&&h<12?'¿Qué desayunamos hoy?':h>=12&&h<18?'¿Qué comemos hoy?':'¿Qué cenamos hoy?'};
 const cats=()=>['Todos',...new Set(B.map(b=>b.c))];
-const VERSION='12';
-let S={v:'load',cat:'Todos',q:'',quitar:false,nueva:false,b:null,cart:{},f:{nom:'',col:'',dir:'',ref:'',pago:'Efectivo',nota:''},last:null,err:''};
+const VERSION='13';
+let S={v:'load',cat:'Todos',q:'',quitar:false,nueva:false,b:null,cart:{},f:{nom:'',col:'',otra:'',dir:'',ref:'',pago:'Efectivo',con:'',nota:''},last:null,err:''};
 const lines=()=>{const b=biz(S.b);return b?b.m.map((m,i)=>({n:m[0],p:m[1],q:S.cart[i]||0})).filter(x=>x.q):[]};
 const sub=()=>lines().reduce((s,x)=>s+x.p*x.q,0);
 const count=()=>lines().reduce((s,x)=>s+x.q,0);
 const total=(s,b)=>s+b.env+SERV;
+const OTRA='Otra colonia';
+const colonia=()=>S.f.col===OTRA?S.f.otra.trim():S.f.col;
+const pagaCon=()=>S.f.pago==='Efectivo'?Number(S.f.con.replace(/[^\d.]/g,''))||0:0;
+// Lo que se manda: la colonia con su nombre y, si paga en efectivo, con cuánto, para que le lleven cambio.
+const datosEnvio=()=>{const t=total(sub(),biz(S.b)),c=pagaCon();return Object.assign({},S.f,{col:colonia(),nota:[c>=t?'Paga con '+money(c)+(c>t?', cambio '+money(c-t):' exactos')+'.':'',S.f.nota.trim()].filter(Boolean).join(' ')})};
+
+/* ---------- El pedido a medias se guarda 3 horas en el celular, por si se cierra la página ---------- */
+function guardarCarrito(){
+ if(S.v!=='menu'&&S.v!=='cart')return;
+ const its=lines().map(x=>({n:x.n,q:x.q})),g=LS.get('vj_carrito',null);
+ if(its.length)LS.set('vj_carrito',{b:S.b,items:its,ts:Date.now()});else if(g&&g.b===S.b)LS.del('vj_carrito');
+}
+function recuperar(id){
+ const g=LS.get('vj_carrito',null),b=biz(id),c={};
+ if(!b||!g||g.b!==id||Date.now()-g.ts>3*3600e3)return c;
+ (g.items||[]).forEach(x=>{const i=b.m.findIndex(m=>m[0]===x.n);if(i>-1&&x.q>0)c[i]=x.q});
+ return c;
+}
+function limpiar(){S.cart={};S.f.nota='';S.f.con='';LS.del('vj_carrito')}
 
 /* ---------- Pintar: solo toca la pantalla si algo cambió ---------- */
+const TITULO=document.title;
 const visto=new WeakMap();
 const poner=(e,h)=>{if(e&&visto.get(e)!==h){visto.set(e,h);e.innerHTML=h}};
 const prender=(b,si)=>b.setAttribute('aria-pressed',si?'true':'false');
-function cab(titulo,abajo,atras){$('tit').textContent=titulo;poner($('sub'),abajo||'');$('volver').hidden=!atras;$('volver').setAttribute('aria-label',atras||'Volver')}
+function cab(titulo,abajo,atras){document.title=S.v==='list'||S.v==='load'?TITULO:titulo+' · VJ Conecta';$('tit').textContent=titulo;poner($('sub'),abajo||'');$('volver').hidden=!atras;$('volver').setAttribute('aria-label',atras||'Volver')}
 const par=(t,n,c)=>'<p class="par'+(c||'')+'"><span>'+t+'</span><i></i><b>'+n+'</b></p>';
 
 function tarjetas(){
@@ -350,8 +376,12 @@ function tarjeta({b,hits},apagada){
 }
 function resultados(){
  const q=normal(S.q);
- const shown=B.filter(b=>S.cat==='Todos'||b.c===S.cat).map(b=>({b,hits:q?b.m.filter(m=>normal(m[0]).includes(q)).map(m=>m[0]):[]}))
-  .filter(x=>!q||normal(x.b.n).includes(q)||normal(x.b.c).includes(q)||x.hits.length)
+ // Cada palabra por separado y sin plural: "tacos asada" encuentra "Taco de asada".
+ let ps=q.split(/\s+/).filter(Boolean);if(ps.length>1){const l=ps.filter(w=>w.length>2&&!['con','sin','del','las','los','para'].includes(w));if(l.length)ps=l}
+ ps=ps.map(w=>w.length>3?w.replace(/s$/,''):w);
+ const dice=b=>normal(b.n)+' '+normal(b.c);
+ const shown=B.filter(b=>S.cat==='Todos'||b.c===S.cat).map(b=>({b,hits:q?b.m.filter(m=>{const n=normal(m[0]);return ps.some(w=>n.includes(w))&&ps.every(w=>n.includes(w)||dice(b).includes(w))}).map(m=>m[0]):[]}))
+  .filter(x=>!q||ps.every(w=>dice(x.b).includes(w))||x.hits.length)
   .sort((a,b)=>(RANGO[estado(b.b)]-RANGO[estado(a.b)])||(turno(a.b.id)-turno(b.b.id)));
  if(!shown.length)return '<p class="carta nota">No encontramos “'+esc(S.q)+'”. Prueba con otra palabra.</p><button class="btn" data-todos="1">Ver todos los negocios</button>';
  const si=shown.filter(x=>puede(x.b)),no=shown.filter(x=>!puede(x.b));
@@ -365,7 +395,7 @@ function control(b,i){
  return q?'<button data-dec="'+i+'" aria-label="Quitar uno de '+n+'">'+IC.menos+'</button><span>'+q+'</span><button data-inc="'+i+'" aria-label="Agregar otro de '+n+'"'+(op?'':' disabled')+'>'+IC.mas+'</button>'
   :op?'<button class="mas" data-inc="'+i+'" aria-label="Agregar '+n+'">Agregar</button>':'';
 }
-function zonaTxt(){const b=biz(S.b);return b&&!entrega(b,S.f.col)?b.n+' no entrega en '+S.f.col+'. Escoge otro negocio.':''}
+function zonaTxt(){const b=biz(S.b);return b&&!entrega(b,colonia())?b.n+' no entrega en '+colonia()+'. Escoge otro negocio.':''}
 
 const MARCO={
  load:'',config:'',
@@ -374,10 +404,12 @@ const MARCO={
  cart:'<div class="carta" id="c-cuenta"></div><form id="frm" novalidate><h2>¿A dónde te lo llevan?</h2>'+
   '<div><label for="f-nom">Tu nombre</label><input id="f-nom" enterkeyhint="next" autocomplete="given-name" autocapitalize="words"><p class="falta" id="e-nom" role="alert"></p></div>'+
   '<div><label for="f-col">Colonia</label><select id="f-col"><option value="">Escoge tu colonia</option>'+COLS.map(c=>'<option>'+c+'</option>').join('')+'</select><p class="falta" id="e-col" role="alert"></p></div>'+
+  '<div id="caja-otra" hidden><label for="f-otra">¿Cómo se llama tu colonia?</label><input id="f-otra" maxlength="60" enterkeyhint="next" autocapitalize="words"><p class="falta" id="e-otra" role="alert"></p></div>'+
   '<div><label for="f-dir">Calle y número</label><input id="f-dir" enterkeyhint="next" autocomplete="street-address"><p class="falta" id="e-dir" role="alert"></p></div>'+
   '<div><label for="f-ref">Referencias para encontrar tu casa</label><input id="f-ref" enterkeyhint="done" placeholder="Casa azul, junto a la tienda"><p class="falta" id="e-ref" role="alert"></p></div>'+
   '<h2 id="t-pago">¿Cómo vas a pagar?</h2><div class="elige" role="radiogroup" aria-labelledby="t-pago">'+['Efectivo','Transferencia'].map(p=>'<input type="radio" name="pago" id="f-p-'+p+'" value="'+p+'"><label for="f-p-'+p+'">'+p+'</label>').join('')+'</div>'+
-  '<div><label for="f-nota">Notas para el negocio (opcional)</label><textarea id="f-nota" rows="2" placeholder="Sin cebolla, salsa aparte"></textarea></div>'+
+  '<div id="caja-con"><label for="f-con">¿Con cuánto vas a pagar? (opcional)</label><input id="f-con" inputmode="decimal" maxlength="8" enterkeyhint="done" autocomplete="off" placeholder="Ej. 500"><p class="falta" id="e-con" role="alert"></p><p class="nota cambio" id="cambio" aria-live="polite"></p></div>'+
+  '<div><label for="f-nota">Notas para el negocio (opcional)</label><textarea id="f-nota" rows="2" maxlength="240" placeholder="Sin cebolla, salsa aparte"></textarea></div>'+
   '<div class="hp" aria-hidden="true"><label for="f-web">No llenar</label><input id="f-web" name="web" tabindex="-1" autocomplete="off"></div>'+
   '<div class="pila"><p class="falta" id="err" role="alert"></p><button class="btn si" type="submit" id="mandar"></button><button class="btn" type="button" id="directo" data-offline="1" hidden>Mandarlo directo por WhatsApp (sin internet)</button><p class="nota">Todavía no se manda. En el siguiente paso lo envías por WhatsApp.</p></div></form>',
  done:'<div class="pila" id="d"></div>',
@@ -388,7 +420,7 @@ const VER={
  fail(){cab('No se pudo conectar','No cargó la lista de negocios. Revisa tu internet.')},
  config(){cab('Falta conectar la hoja','Pega el link de la hoja (el que termina en /exec) al principio de este archivo.')},
  list(){
-  cab('¿Qué cenamos hoy?','Escoge, arma tu pedido y llega directo al WhatsApp del negocio.');
+  cab(saludo(),'Escoge, arma tu pedido y llega directo al WhatsApp del negocio.');
   const cs=cats();if(!cs.includes(S.cat))S.cat='Todos';
   poner($('l-aviso'),esc(AVISO));
   poner($('l-tarjetas'),B.length?tarjetas():'');
@@ -412,13 +444,14 @@ const VER={
  cart(){
   const b=biz(S.b),f=S.f;
   cab('Tu pedido',esc(b.n),'Volver al menú');
-  poner($('c-cuenta'),lines().map(x=>par(x.q+' × '+esc(x.n),money(x.p*x.q))).join('')+par('Envío',b.env?money(b.env):'Gratis')+(SERV?par('Servicio VJ Conecta',money(SERV)):'')+par('Total',money(total(sub(),b)),' total'));
+  poner($('c-cuenta'),lines().map(x=>par(x.q+' × '+esc(x.n),money(x.p*x.q))).join('')+par('Envío',b.env?money(b.env):'Gratis')+(SERV?par('Servicio VJ Conecta',money(SERV)):'')+par('Total',money(total(sub(),b)),' total')+'<button class="btn cambiar" data-atras="1">Agregar o quitar platillos</button>');
   if(!$('frm').dataset.listo){
    $('frm').dataset.listo='1';
-   ['nom','col','dir','ref','nota'].forEach(k=>{$('f-'+k).value=f[k]});
+   ['nom','col','otra','dir','ref','con','nota'].forEach(k=>{$('f-'+k).value=f[k]});
    const r=$('f-p-'+f.pago)||$('f-p-Efectivo');r.checked=true;S.f.pago=r.value;
-   if(f.col&&zonaTxt())falta('col',zonaTxt());
+   if(f.col&&zonaTxt())falta(f.col===OTRA?'otra':'col',zonaTxt());
   }
+  verCampos();
   poner($('err'),esc(S.err));
   $('directo').hidden=!(S.err&&S.err.indexOf('internet')>-1&&b.wa);
   $('mandar').disabled=enviando;poner($('mandar'),enviando?'Preparando tu pedido'+PUNTOS:'Continuar');
@@ -427,7 +460,7 @@ const VER={
   const o=S.last;
   if(DEMO){
    cab('Así le llega al negocio','Es una muestra: no se mandó ningún pedido.');
-   poner($('d'),'<p class="carta msg">'+esc(o.msg)+'</p><a class="btn si" href="panel.html?demo=1">Ver el panel del negocio</a><button class="btn" data-go="list">Hacer otro pedido</button>');return;
+   poner($('d'),'<p class="carta msg">'+esc(o.msg)+'</p><a class="btn si" href="panel.html?demo=1&amp;b='+esc(o.b)+'">Ver el panel del negocio</a><button class="btn" data-go="list">Hacer otro pedido</button>');return;
   }
   const neg=esc(o.negocio),ped='tu pedido <b>'+esc(o.code)+'</b>',tarda='Normalmente tarda unos '+esc(o.t)+'\u00a0min; si tiene mucho trabajo, te avisa cuánto le falta.',ya=o.abrio;
   if(!ya)cab('Falta un paso','T'+ped.slice(1)+' todavía no le llega a '+neg+'.');
@@ -439,14 +472,19 @@ const VER={
    '<h2>Esto le va a llegar</h2><p class="carta msg">'+esc(o.msg)+'</p>'+(ya?'':'<button class="btn" data-go="list">Hacer otro pedido</button>'));
  }
 };
-let vista='',enviando=false;
+function verCampos(){
+ const c=pagaCon(),t=total(sub(),biz(S.b));
+ $('caja-otra').hidden=S.f.col!==OTRA;$('caja-con').hidden=S.f.pago!=='Efectivo';
+ $('cambio').textContent=c>t?'Tu cambio: '+money(c-t)+'. Se lo avisamos al negocio.':'';
+}
+let vista='',enviando=false,intentoEnvio=0;
 function render(){
  $('nombre').hidden=S.v!=='list';
  const v=S.v,cb=document.body.classList,m=$('marca'),desde=cb.contains('abriendo')&&v!=='load'?m.getBoundingClientRect().top:null;
  document.body.dataset.v=v;cb.toggle('abriendo',v==='load');cb.toggle('falla',v==='fail'||v==='config');
  const clave=v+'|'+(v==='menu'||v==='cart'?S.b:v==='done'&&S.last?S.last.msg:'');
  if(vista!==clave){vista=clave;app.innerHTML=MARCO[v]}
- VER[v]();barra();avisoVersion();save();
+ VER[v]();barra();avisoVersion();save();guardarCarrito();
  // La primera vez, el logo sube del centro a su lugar.
  if(desde!==null&&v==='list'&&m.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
   const d=desde-m.getBoundingClientRect().top;
@@ -461,7 +499,7 @@ function barra(){
 let relojAv=0;
 function avisar(t){clearTimeout(relojAv);if(t)relojAv=setTimeout(()=>avisar(''),6000);poner($('aviso'),t?'<div><p>'+esc(t)+'</p></div>':'')}
 function avisoVersion(){poner($('nueva'),S.nueva?'<div class="carta nueva"><p>Hay una versión nueva de VJ Conecta.</p><button class="btn" data-upd="1">Actualizar</button></div>':'')}
-function save(){LS.set('vj_cliente',{nom:S.f.nom,col:S.f.col,dir:S.f.dir,ref:S.f.ref,pago:S.f.pago})}
+function save(){LS.set('vj_cliente',{nom:S.f.nom,col:S.f.col,otra:S.f.otra,dir:S.f.dir,ref:S.f.ref,pago:S.f.pago})}
 {const g=LS.get('vj_cliente',null);if(g)Object.keys(g).forEach(k=>{if(k in S.f&&typeof g[k]==='string')S.f[k]=g[k]})}
 
 /* ---------- Ir de una pantalla a otra. El botón "atrás" del celular también funciona. ---------- */
@@ -470,7 +508,8 @@ const marcar=(v,nuevo)=>{try{history[nuevo?'pushState':'replaceState']({v,b:S.b,
 const alto={};
 function ir(v,modo){                       // modo: 'mismo' reemplaza la pantalla actual; 'atras' ya viene del historial
  alto[S.v]=scrollY;
- if(S.v==='done'&&v!=='done'){S.cart={};alto.list=0;if(v==='list')S.b=null}
+ if(enviando){enviando=false;intentoEnvio++}   // se fue de la pantalla mientras se preparaba: esa respuesta ya no cuenta
+ if(S.v==='done'&&v!=='done'){limpiar();alto.list=0;if(v==='list')S.b=null}
  S.err='';S.v=v;
  if(modo!=='atras')marcar(v,modo!=='mismo');
  render();scrollTo(0,modo==='atras'||v==='list'?alto[v]||0:0);
@@ -481,9 +520,9 @@ addEventListener('popstate',e=>{
  if(S.v==='load'||S.v==='fail'||S.v==='config')return;
  const s=e.state||{v:'list'};let v=s.v;
  if(v==='done'&&S.last){ir('done','atras');return}
- if(S.v==='done')S.cart={};
+ if(S.v==='done')limpiar();
  if((v==='menu'||v==='cart')&&!biz(s.b))v='list';
- if(v==='menu'||v==='cart'){if(S.b!==s.b){S.b=s.b;S.cart={}}}
+ if(v==='menu'||v==='cart'){if(S.b!==s.b){S.b=s.b;S.cart=recuperar(s.b)}}
  if(v==='cart'&&!count())v='menu';
  if(v!=='menu'&&v!=='cart')v='list';
  ir(v,'atras');
@@ -497,7 +536,7 @@ function post(o,ms,reintento){const ctl=new AbortController(),tm=setTimeout(()=>
  .catch(x=>{if(!reintento&&x&&x.name==='TypeError'&&!ctl.signal.aborted)return new Promise(r=>setTimeout(r,1500)).then(()=>post(o,ms,true));throw x})}
 // Link directo al menú de un negocio: vjconecta-mx.github.io/?b=su-id
 let pedidoPorLink=new URLSearchParams(location.search).get('b')||'';
-function abrirLink(){if(!pedidoPorLink||S.v!=='list')return;const b=biz(pedidoPorLink);if(!b)return;pedidoPorLink='';S.b=b.id;S.cart={};S.v='menu';marcar('menu')}
+function abrirLink(){if(!pedidoPorLink||S.v!=='list')return;const b=biz(pedidoPorLink);if(!b)return;pedidoPorLink='';S.b=b.id;S.cart=recuperar(b.id);S.v='menu';marcar('menu')}
 function sincronizar(){const c=LS.get('vj_cola',[]);if(!c.length)return;post({accion:'sincronizar',d:ID,pedidos:c}).then(r=>{if(r&&r.ok)LS.set('vj_cola',LS.get('vj_cola',[]).filter(x=>!c.some(y=>y.code===x.code)))}).catch(()=>{})}
 const T0=performance.now();
 try{history.scrollRestoration='manual';history.replaceState({v:'list',n:0},'')}catch(x){}
@@ -506,35 +545,39 @@ function cargar(intento){
  if(DEMO){if(S.v==='load')setTimeout(()=>{aplicar(MUESTRA);S.v='list';abrirLink();render()},Math.max(0,900-(performance.now()-T0)));return}
  if(!API_OK){S.v='config';render();return}
  if(S.v==='load'){const c=LS.get('vj_datos',null);if(c&&Date.now()-c.t<7*864e5&&c.d){aplicar(c.d);S.v='list';abrirLink();render()}}
- const antes=S.b&&biz(S.b),menuAntes=antes?JSON.stringify(antes.m):'';
  const lento=S.v==='load'?setTimeout(()=>{if(S.v==='load')poner($('sub'),'Sigue buscando. Con poca señal tarda un poco más.')},5000):0;
  const datos=primera||pedirDatos();primera=null;
  datos.then(d=>{
   if(!d||!d.ok)throw 0;
   ultimaCarga=Date.now();
   LS.set('vj_datos',{t:ultimaCarga,d});
-  const habia=count();
+  const habia=lines();
   aplicar(d);
-  let cambio=false;
   if(S.b){const b=biz(S.b);
-   if(!b){S.b=null;S.cart={};cambio=true;if(S.v==='menu'||S.v==='cart'){S.v='list';marcar('list');avisar('Ese negocio ya no está disponible.')}}
-   else if(habia&&JSON.stringify(b.m)!==menuAntes){S.cart={};cambio=true;if(S.v==='menu'||S.v==='cart')avisar('El negocio cambió su menú. Escoge otra vez.');if(S.v==='cart'){S.v='menu';marcar('menu')}}}
+   if(!b){S.b=null;S.cart={};if(S.v==='menu'||S.v==='cart'){S.v='list';marcar('list');avisar('Ese negocio ya no está disponible.')}}
+   else if(habia.length){
+    // Lo que ya habías escogido se queda; solo se quita lo que se acabó.
+    S.cart={};const sin=[];let precio=false;
+    habia.forEach(x=>{const i=b.m.findIndex(m=>m[0]===x.n);if(i<0){sin.push(x.n);return}S.cart[i]=x.q;if(b.m[i][1]!==x.p)precio=true});
+    if(S.v==='menu'||S.v==='cart'){
+     if(sin.length)avisar('Se acabó: '+sin.join(', ')+'. Lo quitamos de tu pedido.');else if(precio)avisar('El negocio cambió un precio. Revisa tu total.');
+     if(S.v==='cart'&&!count()){S.v='menu';marcar('menu')}
+    }}}
   if(S.v==='load'||S.v==='fail')S.v='list';
-  abrirLink();pedidoPorLink='';
+  abrirLink();if(pedidoPorLink){pedidoPorLink='';if(S.v==='list')avisar('Ese negocio no está disponible ahorita. Mira los demás.')}
   if(S.v!=='done')render();
   sincronizar();
  }).catch(()=>{if(intento<1){setTimeout(()=>cargar(intento+1),2000);return}if(S.v==='load'){S.v='fail';render()}}).then(()=>clearTimeout(lento));
 }
 function armar(code,b,ls,f){
  const s=ls.reduce((t,x)=>t+x.p*x.q,0);
- return 'Pedido '+code+' · VJ Conecta\nNegocio: '+b.n+'\n\n'+ls.map(x=>x.q+' × '+x.n+' · $'+x.p*x.q).join('\n')+'\nEnvío: '+'$'+b.env+(SERV?'\nServicio VJ Conecta: $'+SERV:'')+'\nTotal: $'+total(s,b)+'\nPago: '+f.pago+'\n\nNombre: '+f.nom.trim()+'\nDirección: '+f.dir.trim()+', col. '+f.col+'\nReferencias: '+f.ref.trim()+(f.nota.trim()?'\nNotas: '+f.nota.trim():'');
+ return 'Pedido '+code+' · VJ Conecta\nNegocio: '+b.n+'\n\n'+ls.map(x=>x.q+' × '+x.n+' · $'+Math.round(x.p*x.q*100)/100).join('\n')+'\nEnvío: '+(b.env?'$'+b.env:'Gratis')+(SERV?'\nServicio VJ Conecta: $'+SERV:'')+'\nTotal: $'+total(s,b)+'\nPago: '+f.pago+'\n\nNombre: '+f.nom.trim()+'\nDirección: '+f.dir.trim()+', col. '+f.col+'\nReferencias: '+f.ref.trim()+(f.nota.trim()?'\nNotas: '+f.nota.trim():'');
 }
 function recordar(r,b,ls){
  LS.set('vj_ultimo',{negocio:b.id,items:ls.map(x=>({n:x.n,q:x.q})),ts:Date.now()});
- if(!r.offline)LS.set('vj_pend',{code:r.code,n:r.negocio,ts:Date.now(),t:r.t,bot:!!r.viaBot});
 }
 function sinInternet(){
- const b=biz(S.b),f=S.f;if(!b||!b.wa)return;
+ const b=biz(S.b);if(!b||!b.wa)return;const f=datosEnvio();
  const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
  const code='#VJ-L'+Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>abc[x%32]).join('');
  const ls=lines(),msg=armar(code,b,ls,f);
@@ -559,7 +602,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 document.addEventListener('touchstart',()=>{},{passive:true});   // en iPhone, para que los botones respondan al tocarlos
 function cantidad(i,mas){
  const b=biz(S.b);S.cart[i]=Math.max(0,(S.cart[i]||0)+mas);
- const e=$('q-'+i);poner(e,control(b,i));barra();
+ const e=$('q-'+i);poner(e,control(b,i));barra();guardarCarrito();
  const f=e.querySelector(mas>0||!S.cart[i]?'[data-inc]':'[data-dec]');if(f)f.focus({preventScroll:true});
  $('voz').textContent=S.cart[i]?S.cart[i]+' de '+b.m[i][0]:'Quitaste '+b.m[i][0];
 }
@@ -570,7 +613,7 @@ document.addEventListener('click',e=>{
  avisar('');
  if(d.cat){S.cat=d.cat;render();return}
  if(d.todos){S.q='';S.cat='Todos';render();return}
- if(d.biz){if(S.b!==d.biz){S.b=d.biz;S.cart={}}ir('menu');return}
+ if(d.biz){if(S.b!==d.biz){S.b=d.biz;S.cart=recuperar(d.biz)}ir('menu');return}
  if(d.inc!=null){cantidad(+d.inc,1);return}
  if(d.dec!=null){cantidad(+d.dec,-1);return}
  if(d.upd){t.disabled=true;t.textContent='Actualizando…';try{navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).finally(()=>location.reload())}catch(x){location.reload()}return}
@@ -582,19 +625,21 @@ document.addEventListener('click',e=>{
  if(d.offline){if(revisar())sinInternet();return}
  if(d.wa){
   if(S.last&&S.last.offline){LS.set('vj_cola',LS.get('vj_cola',[]).map(x=>x.code===S.last.code?Object.assign(x,{mandado:true}):x))}
-  else if(S.last){const body=JSON.stringify({accion:'mandado',code:S.last.code,d:ID});try{if(!navigator.sendBeacon||!navigator.sendBeacon(API,new Blob([body],{type:'text/plain'})))fetch(API,{method:'POST',body,keepalive:true}).catch(()=>{})}catch(x){}}
+  else if(S.last){LS.set('vj_pend',{code:S.last.code,n:S.last.negocio,ts:Date.now(),t:S.last.t,bot:!!S.last.viaBot});   // solo se pregunta si llegó cuando sí se mandó
+   const body=JSON.stringify({accion:'mandado',code:S.last.code,d:ID});try{if(!navigator.sendBeacon||!navigator.sendBeacon(API,new Blob([body],{type:'text/plain'})))fetch(API,{method:'POST',body,keepalive:true}).catch(()=>{})}catch(x){}}
   setTimeout(()=>{if(S.v==='done'&&S.last&&!S.last.abrio){S.last.abrio=true;render();scrollTo(0,0)}},1200);
   return;
  }
  if(d.go==='list'){if(d.listo&&S.last)avisar('Listo. '+S.last.negocio+(S.last.viaBot?' ya va a ver tu pedido.':' te contesta por WhatsApp.'));aLaLista();return}
+ if(d.atras){volver();return}
  if(d.go)ir(d.go);
 });
 
 /* ---------- Tus datos ---------- */
-const CAMPO={'f-nom':'nom','f-col':'col','f-dir':'dir','f-ref':'ref','f-nota':'nota'};
+const CAMPO={'f-nom':'nom','f-col':'col','f-otra':'otra','f-con':'con','f-dir':'dir','f-ref':'ref','f-nota':'nota'};
 function falta(k,t){const e=$('e-'+k);if(!e)return;poner(e,t?esc(t):'');e.parentNode.classList.toggle('con-falta',!!t);const c=$('f-'+k);if(t)c.setAttribute('aria-invalid','true');else c.removeAttribute('aria-invalid')}
 function revisar(){
- const f=S.f,E={nom:f.nom.trim()?'':'Escribe tu nombre.',col:f.col?zonaTxt():'Escoge tu colonia.',dir:f.dir.trim()?'':'Escribe tu calle y número.',ref:f.ref.trim().length<3?'Escribe algo para encontrar tu casa, como: casa azul, junto a la tienda.':''};
+ const f=S.f,E={nom:f.nom.trim()?'':'Escribe tu nombre.',col:!f.col?'Escoge tu colonia.':f.col===OTRA?'':zonaTxt(),otra:f.col!==OTRA?'':f.otra.trim()?zonaTxt():'Escribe el nombre de tu colonia.',dir:f.dir.trim()?'':'Escribe tu calle y número.',ref:f.ref.trim().length<3?'Escribe algo para encontrar tu casa, como: casa azul, junto a la tienda.':'',con:pagaCon()&&pagaCon()<total(sub(),biz(S.b))?'No alcanza: tu total es '+money(total(sub(),biz(S.b)))+'.':''};
  let primero='';Object.keys(E).forEach(k=>{falta(k,E[k]);if(E[k]&&!primero)primero=k});
  if(primero){const c=$('f-'+primero);c.focus({preventScroll:true});c.parentNode.scrollIntoView({block:'center',behavior:'smooth'})}
  return !primero;
@@ -603,30 +648,32 @@ document.addEventListener('input',e=>{
  const id=e.target.id;
  if(id==='q'){S.q=e.target.value;poner($('res'),resultados());return}
  const k=CAMPO[id];
- if(k){S.f[k]=e.target.value;falta(k,k==='col'?zonaTxt():'')}
+ if(k){S.f[k]=e.target.value;falta(k,k==='col'&&S.f.col!==OTRA?zonaTxt():'')}
  if(e.target.name==='pago')S.f.pago=e.target.value;
+ if((k||e.target.name==='pago')&&S.v==='cart')verCampos();
  save();
 });
 document.addEventListener('keydown',e=>{
  if(e.key!=='Enter'||e.isComposing)return;
  if(e.target.id==='q'){e.target.blur();return}
- const n={'f-nom':'f-col','f-dir':'f-ref'}[e.target.id];
- if(n||e.target.id==='f-ref'){e.preventDefault();if(n)$(n).focus();else e.target.blur()}
+ const n={'f-nom':'f-col','f-otra':'f-dir','f-dir':'f-ref'}[e.target.id];
+ if(n||['f-ref','f-con'].includes(e.target.id)){e.preventDefault();if(n)$(n).focus();else e.target.blur()}
 });
 document.addEventListener('submit',e=>{
  e.preventDefault();
  if(enviando)return;
- const f=S.f;
  S.err='';poner($('err'),'');
  if(!revisar())return;
- if(DEMO){const b=biz(S.b);S.last={msg:armar('#VJ-EJEMPLO',b,lines(),f),negocio:b.n};ir('done','mismo');return}
+ const f=datosEnvio();
+ if(DEMO){const b=biz(S.b);S.last={msg:armar('#VJ-EJEMPLO',b,lines(),f),negocio:b.n,b:b.id};ir('done','mismo');return}
  const b=biz(S.b),ls=lines();
  const items=Object.keys(S.cart).map(i=>({i:+i,q:S.cart[i],n:b.m[i]&&b.m[i][0]})).filter(x=>x.q>0);
  const web=($('f-web')||{}).value||'';
- enviando=true;render();
+ enviando=true;const n=++intentoEnvio;render();
  post({negocio:S.b,items,cliente:f,d:ID,web})
-  .then(r=>{enviando=false;if(!r||!r.ok)throw {srv:(r&&r.error)||''};S.last=r;recordar(r,b,ls);ir('done','mismo')})
+  .then(r=>{if(n!==intentoEnvio)return;enviando=false;if(!r||!r.ok)throw {srv:(r&&r.error)||''};S.last=r;recordar(r,b,ls);ir('done','mismo')})
   .catch(x=>{
+   if(n!==intentoEnvio)return;
    enviando=false;
    S.err=x&&x.srv?x.srv:'No se pudo conectar. Revisa tu internet e intenta otra vez, o manda tu pedido directo por WhatsApp.';
    if(S.v==='cart'){render();$('err').scrollIntoView({block:'center'})}

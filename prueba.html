@@ -112,7 +112,7 @@ async function probar(){
  const todo=r.every(Boolean);
  const texto='Prueba VJ Conecta · '+cia+c+' · '+(todo?'TODO BIEN':'FALLÓ: '+Array.from(lista.querySelectorAll('li')).filter(li=>li.querySelector('.no')).map(li=>li.querySelector('span:last-child').firstChild.textContent).join(', '));
  fin.innerHTML='<div class="carta res">'+(todo?'VJ Conecta funciona con '+esc(cia)+'.':'Algo falló con '+esc(cia)+'. Manda este resultado.')+'</div>'+
-  (wa?'<a class="btn si" href="https://wa.me/'+esc(wa)+'?text='+encodeURIComponent(texto)+'">Mandar resultado por WhatsApp</a>':'<p class="note">Toma una captura de pantalla y mándala a VJ Conecta.</p>');
+  (wa?'<a class="btn si" href="https://wa.me/'+esc(wa)+'?text='+encodeURIComponent(texto)+'">Mandar resultado por WhatsApp</a>':'<p class="nota">Toma una captura de pantalla y mándala a VJ Conecta.</p>');
 }
 document.getElementById('go').addEventListener('click',probar);
 }

@@ -253,6 +253,14 @@ const EJEMPLO={ok:true,negocio:{id:'demo',n:'Tu negocio',estado:'abierto',o:'18:
       {code:'#VJ-0013',hora:'19:50',platillos:'1 x Birria (orden)',total:122,estado:'entregado',gratis:false},
       {code:'#VJ-0011',hora:'19:05',platillos:'3 x Quesadilla',total:167,estado:'entregado',gratis:false}],
  semana:{pedidos:23,ventas:4100,comision:0,servicio:161,regalos:0},desde:(d=>{d.setDate(d.getDate()-d.getDay());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})(new Date()),porcentaje:0,servicio:7};
+// Para enseñarle a un negocio de sushi: el mismo panel con su tipo de comida (panel.html?demo=1&b=sushi).
+if(q.get('b')==='sushi')Object.assign(EJEMPLO,{
+ negocio:{id:'demo',n:'Sushi de ejemplo',estado:'abierto',o:'13:00',x:'22:30',t:35},
+ menu:[{n:'Rollo empanizado',p:115,ok:true},{n:'Rollo California',p:105,ok:true},{n:'Rollo de res y tocino',p:125,ok:false},{n:'Arroz frito con camarón',p:95,ok:true},{n:'Té helado de 1 litro',p:35,ok:true}],
+ hoy:[{code:'#VJ-0014',hora:'20:15',platillos:'2 x Rollo empanizado, 1 x Té helado de 1 litro',total:297,estado:'mandado',gratis:false},
+      {code:'#VJ-0013',hora:'19:50',platillos:'1 x Rollo California, 1 x Arroz frito con camarón',total:232,estado:'entregado',gratis:false},
+      {code:'#VJ-0011',hora:'19:05',platillos:'2 x Rollo de res y tocino',total:282,estado:'entregado',gratis:false}],
+ semana:{pedidos:23,ventas:5290,comision:0,servicio:161,regalos:0}});
 
 /* ---------- Ayudas ---------- */
 const $=id=>document.getElementById(id);
@@ -406,6 +414,7 @@ function cargar(){
  const c0=cambios,datos=primera||pedir();primera=null;
  const lento=D?0:setTimeout(()=>{$('sub').textContent='Sigue abriendo. Con poca señal tarda un poco más.'},5000);
  datos.then(d=>{
+  if(D&&(!d||!d.ok)&&!/link/.test((d&&d.error)||''))throw 0;   // un tropiezo de la hoja no te saca del panel
   if(!d||!d.ok){finMano();fallo('No se pudo abrir el panel',(d&&d.error)||'',true);return}
   if(pend||c0!==cambios){repetir=true;return}      // cambiaste algo mientras llegaba: esta copia ya es vieja
   const nuevo=!D;D=ordenar(d);ultima=Date.now();sinRed=false;
@@ -478,7 +487,7 @@ function preguntar(code){
 $('pregunta').addEventListener('click',e=>{if(e.target===$('pregunta'))$('pregunta').close()});
 
 /* Si subimos una versión nueva del panel, se recarga sola una vez. */
-const VERSION='12';
+const VERSION='13';
 function revisarVersion(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||String(j.v)===VERSION)return;

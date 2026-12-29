@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vjconecta-mx.github.io/sitemap.xml

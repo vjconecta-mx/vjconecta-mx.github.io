@@ -10,6 +10,7 @@ const API = 'https://script.google.com/macros/s/AKfycbwp8xKYXdVRITMIrhGW-LKlS-r-
 <meta name="description" content="Tu menú con fotos donde la gente de Villa Juárez escoge qué cenar. Los pedidos te llegan a tu WhatsApp. Gratis para tu negocio.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://vjconecta-mx.github.io/negocios.html">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="VJ Conecta para negocios · Más pedidos por WhatsApp">
@@ -239,12 +240,16 @@ Referencias: casa azul, junto a la tienda</div></li>
 </main>
 <script>
 {
-let WA='';
+let WA='';try{WA=(JSON.parse(localStorage.getItem('vj_datos')).d.waMarca)||''}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-try{fetch(API+'?api=datos',{cache:'no-store'}).then(r=>r.json()).then(d=>{WA=(d&&d.waMarca)||''}).catch(()=>{})}catch(e){}
+try{fetch(API+'?api=datos',{cache:'no-store'}).then(r=>r.json()).then(d=>{WA=(d&&d.waMarca)||WA}).catch(()=>{})}catch(e){}
 document.addEventListener('touchstart',()=>{},{passive:true});   // en iPhone, para que los botones respondan al tocarlos
 $('tipo').addEventListener('change',()=>{const o=$('tipo').value==='Otro';$('otro-caja').hidden=!o;if(o)$('otro').focus()});
+// Lo que vas escribiendo se queda en tu celular, por si se cierra la página.
+const CAMPOS=['nom','tipo','otro','wa','abre','cierra','envio','min','zonas','max','menu'];
+try{const g=JSON.parse(localStorage.getItem('vj_alta'));if(g)CAMPOS.forEach(k=>{if(typeof g[k]==='string')$(k).value=g[k]});$('otro-caja').hidden=$('tipo').value!=='Otro'}catch(e){}
+$('frm').addEventListener('input',()=>{try{localStorage.setItem('vj_alta',JSON.stringify(Object.fromEntries(CAMPOS.map(k=>[k,$(k).value]))))}catch(e){}});
 // El aviso de lo que falta aparece junto al dato, no hasta abajo.
 function falta(id,texto){
  const err=$('err'),antes=document.querySelector('.con-falta');if(antes)antes.classList.remove('con-falta');
@@ -256,15 +261,16 @@ $('frm').addEventListener('input',e=>{const c=document.querySelector('.con-falta
 $('frm').addEventListener('submit',e=>{
  e.preventDefault();
  const v=id=>$(id).value.trim();
- const tel=v('wa').replace(/\D/g,'');
+ const tel=v('wa').replace(/\D/g,'').replace(/^521?(?=\d{10}$)/,'');   // acepta +52
  if(!v('nom')){falta('nom','Escribe el nombre del negocio.');return}
  if(!v('tipo')){falta('tipo','Escoge el tipo de comida.');return}
  if(v('tipo')==='Otro'&&!v('otro')){falta('otro','Escribe qué vendes.');return}
  if(tel.length!==10){falta('wa','El WhatsApp debe tener 10 dígitos.');return}
  if(v('menu').split('\n').filter(l=>l.trim()).length<1){falta('menu','Escribe al menos un platillo con su precio.');return}
+ if(!/\d/.test(v('menu'))){falta('menu','Escribe también los precios, por ejemplo: Quesadilla - 45');return}
  if(!$('acepto').checked){falta('acepto','Marca la casilla para aceptar las condiciones.');return}
  falta();
- const msg='Hola, quiero aparecer en VJ Conecta 🍅\n\nNegocio: '+v('nom')+'\nTipo: '+(v('tipo')==='Otro'?'Otro: '+v('otro'):v('tipo'))+'\nWhatsApp de pedidos: '+tel+'\nHorario: '+v('abre')+' a '+v('cierra')+'\nEnvío: $'+(v('envio')||'?')+'\nTiempo de entrega: '+(v('min')||'?')+' min\nColonias: '+(v('zonas')||'Todas')+(v('max')?'\nMáximo por hora: '+v('max'):'')+'\n\nMenú:\n'+v('menu')+'\n\nAcepto: cobro los $7 de servicio de cada pedido de la página y se los paso a VJ Conecta cada semana.';
+ const msg='Hola, quiero aparecer en VJ Conecta 🍅\n\nNegocio: '+v('nom')+'\nTipo: '+(v('tipo')==='Otro'?'Otro: '+v('otro'):v('tipo'))+'\nWhatsApp de pedidos: '+tel+'\nHorario: '+v('abre')+' a '+v('cierra')+'\nEnvío: $'+(v('envio').replace(/[^\d.]/g,'')||'?')+'\nTiempo de entrega: '+(v('min').replace(/\D+$/,'')||'?')+' min\nColonias: '+(v('zonas')||'Todas')+(v('max')?'\nMáximo por hora: '+v('max'):'')+'\n\nMenú:\n'+v('menu')+'\n\nAcepto: cobro los $7 de servicio de cada pedido de la página y se los paso a VJ Conecta cada semana.';
  const box=$('listo');
  box.innerHTML='<div class="pila"><h2 id="t-listo" tabindex="-1">Falta un paso</h2><div class="carta"><b>Tus datos quedaron así:</b><pre>'+esc(msg)+'</pre></div>'+
   (WA?'<a class="btn si" href="https://wa.me/'+esc(WA)+'?text='+encodeURIComponent(msg)+'">Abrir WhatsApp y mandar</a>':'')+
@@ -272,7 +278,8 @@ $('frm').addEventListener('submit',e=>{
   (WA?'':'<p class="nota">Cópialos y pégalos en el chat de VJ Conecta donde te mandaron esta página.</p>')+'</div>';
  $('copiar').addEventListener('click',()=>{
   const ok=()=>{$('copiar').textContent='Copiado'};
-  if(navigator.clipboard)navigator.clipboard.writeText(msg).then(ok).catch(()=>{});
+  const viejo=()=>{const s=getSelection();s.selectAllChildren(box.querySelector('pre'));let b=false;try{b=document.execCommand('copy')}catch(e){}if(b)ok();else $('copiar').textContent='Mantén presionado el texto de arriba para copiarlo'};
+  if(navigator.clipboard)navigator.clipboard.writeText(msg).then(ok).catch(viejo);else viejo();
  });
  $('t-listo').focus({preventScroll:true});box.scrollIntoView({block:'start'});
 });
